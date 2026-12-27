@@ -1,0 +1,47 @@
+using System;
+using System.IO;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using XClipSetup;
+
+class SetupViewTests
+{
+    const BindingFlags Access = BindingFlags.Static | BindingFlags.NonPublic;
+    static void Put(string name, object value) { typeof(Setup).GetField(name, Access).SetValue(null,value); }
+    [STAThread] static void Main()
+    {
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        Put("Root", @"C:\Users\Demo\AppData\Local\Programs\XClip");
+        Put("UserData", @"C:\Users\Demo\AppData\Local\XClip");
+        var titles = new [] { "安装 X剪贴板","Install X Clipboard","Xクリップボードのインストール","X 클립보드 설치" };
+        for(int mode=0;mode<=1;mode++){
+            Put("appearance",mode);
+            foreach(bool removal in new [] { false,true }) {
+                var dialog=(Window)typeof(Setup).GetMethod("CreateDialog",Access)
+                    .Invoke(null,new object[]{removal,new Action(delegate{throw new Exception("Unexpected installation");})});
+                var panel=(FrameworkElement)dialog.Content;
+                for(int lang=0;lang<4;lang++){
+                    ((RadioButton)dialog.FindName("Lang"+lang)).IsChecked=true;
+                    panel.Measure(new Size(424,Double.PositiveInfinity));
+                    panel.Arrange(new Rect(0,0,424,panel.DesiredSize.Height));
+                    panel.UpdateLayout();
+                    if(!removal && dialog.Title!=titles[lang])throw new Exception("Incorrect title");
+                    if(panel.DesiredSize.Height<140 || panel.DesiredSize.Height>520 || dialog.Icon==null)
+                        throw new Exception("Setup layout is invalid");
+                    var bmp=new RenderTargetBitmap(425,520,96,96,PixelFormats.Pbgra32);
+                    bmp.Render(panel);
+                    if(!removal && lang==2 && mode==1){
+                        var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
+                        using(var file=File.Create(@"bin\setup-ja.png"))png.Save(file);
+                    }
+                }
+                dialog.Close();
+            }
+        }
+        app.Shutdown();
+        Console.WriteLine("PASS installer and uninstaller layouts across all four languages in light and dark modes");
+    }
+}

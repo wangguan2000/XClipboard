@@ -1,0 +1,129 @@
+static Dictionary<uint,IntPtr> items = new Dictionary<uint,IntPtr>();
+        static List<uint> formats = new List<uint>();
+        static IntPtr owner, opening;
+        static uint seq = 1;
+        static int busy;
+        static bool AddClipboardFormatListener(IntPtr h) { return true; }
+        static bool RemoveClipboardFormatListener(IntPtr h) { return true; }
+        static uint RegisterClipboardFormat(string name) { return unchecked((uint)name.GetHashCode()); }
+        static bool IsClipboardFormatAvailable(uint format) { return items.ContainsKey(format); }
+        static uint EnumClipboardFormats(uint last)
+        {
+            int i = formats.IndexOf(last) + 1;
+            return i < formats.Count ? formats[i] : 0;
+        }
+        static bool OpenClipboard(IntPtr h)
+        {
+            if (busy > 0) { busy--; return false; }
+            opening = h; return true;
+        }
+        static bool CloseClipboard() { return true; }
+        static bool EmptyClipboard()
+        {
+            foreach (var ptr in items.Values) GlobalFree(ptr);
+            items.Clear(); formats.Clear(); owner = opening; seq++; return true;
+        }
+        static IntPtr GetClipboardOwner() { return owner; }
+        static uint GetClipboardSequenceNumber() { return seq; }
+        static IntPtr GetClipboardData(uint format) { return items[format]; }
+        static IntPtr SetClipboardData(uint format, IntPtr data)
+        {
+            formats.Add(format); items.Add(format, data); seq++; return data;
+        }
+        int mockCaptured;
+        static void Pump(int ms)
+        {
+            var frame = new DispatcherFrame();
+            var stop = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
+            stop.Tick += delegate { frame.Continue = false; stop.Stop(); };
+            stop.Start();
+            Dispatcher.PushFrame(frame);
+        }
+        static void Ensure(bool result, string name)
+        {
+            if (!result) throw new Exception(name);
+            Console.WriteLine("OK: "+name);
+        }
+        void Test()
+        {
+           var input = ClipboardCodec.ToUnicode(Encoding.UTF8.GetBytes("文本 😍"));
+           OpenClipboard(new IntPtr(24));
+           EmptyClipboard();
+           new Block(input).GiveToSystem(UnicodeText);
+           CloseClipboard();
+           busy = 3;
+           OnChanged(); OnChanged();
+           Pump(500);
+           Ensure(mockCaptured == 1,"Retry on busy, change coalescing, Chinese and emoji");
+           OnChanged();
+           Pump(150);
+           Ensure(mockCaptured == 1,"Skip previously processed sequence");
+           OpenClipboard(new IntPtr(24));
+           EmptyClipboard();
+           new Block(input).GiveToSystem(UnicodeText);
+           CloseClipboard();
+           OnChanged(); OnChanged(); Pump(200);
+           Ensure(mockCaptured == 2,"Same text in two distinct clipboard events creates two entries");
+           uint[] flags = {exclude, history, confidential};
+           foreach(uint flag in flags)
+           {
+              OpenClipboard(new IntPtr(24));
+              EmptyClipboard();
+              new Block(input).GiveToSystem(UnicodeText);
+              new Block(BitConverter.GetBytes(0)).GiveToSystem(flag);
+              CloseClipboard();
+              OnChanged(); Pump(150);
+              Ensure(mockCaptured == 2, "Excluded format " + flag);
+           }
+           bool ok = false;
+           Write(false, Encoding.UTF8.GetBytes("文本 😍"), delegate (bool a) { ok = a; });
+           Pump(200);
+           Ensure(ok && items.ContainsKey(exclude) && items.ContainsKey(UnicodeText), "text restore + Windows exclusion marker");
+           OnChanged();
+           Pump(150);
+           Ensure(mockCaptured == 2,"self write ignored");
+           byte[] dib = new byte[44]; dib[0] = 40; dib[4] = 1; dib[8] = 1; dib[12] = 1; dib[14] = 24;
+           ok = false;
+           Write(true, ClipboardCodec.FromDib(dib), delegate(bool a) { ok = a; });
+           Pump(400);
+           Ensure(ok && items.ContainsKey(exclude) && items.ContainsKey(png) && items.ContainsKey(Dib), "PNG + DIB restore");
+           busy = 4;
+           int result = 0;
+           Write(false, Encoding.UTF8.GetBytes("文本 😍"), delegate (bool a) { result = a ? 1 : 2; });
+           seq++;
+           Pump(400);
+           Ensure(result == 2 && items.ContainsKey(png), "conflicting write cancelled");
+           EmptyClipboard();
+        }
+        [STAThread]
+        static void Main()
+        {
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            ClipboardBridge bridge = null;
+            bridge = new ClipboardBridge(new IntPtr(32), delegate(bool img, byte[] bytes)
+            {
+                if (img || Encoding.UTF8.GetString(bytes) != "文本 😍" || !dispatcher.CheckAccess()) throw new Exception("wrong capture");
+                bridge.mockCaptured++;
+            }, delegate(string s) { throw new Exception(s); });
+            bridge.Test();
+            bridge.Dispose();
+            string folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"drain-"+Guid.NewGuid().ToString("N"));
+            var store = new HistoryStore(folder);
+            byte[] shot = new byte[40+1920*1080*4];
+            shot[0]=40; shot[4]=128; shot[5]=7; shot[8]=56; shot[9]=4; shot[12]=1; shot[14]=32;
+            OpenClipboard(new IntPtr(25)); EmptyClipboard();
+            new Block(shot).GiveToSystem(Dib); CloseClipboard();
+            var pending = new ClipboardBridge(new IntPtr(33), delegate(bool img,byte[] data){
+                if(!img || !dispatcher.CheckAccess())throw new Exception("wrong final image");
+                store.Add(true,data);
+            }, delegate(string s){throw new Exception(s);});
+            pending.OnChanged();
+            pending.Finish(1800);
+            pending.Dispose();
+            EmptyClipboard();
+            store = new HistoryStore(folder);
+            var saved = store.List();
+            Ensure(saved.Count==1 && ClipboardCodec.IsPng(store.Read(saved[0])), "immediate exit after 1080p DIB, restart and decrypt");
+            store.Delete(saved[0]);
+            Directory.Delete(folder);
+        }

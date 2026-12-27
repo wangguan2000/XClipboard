@@ -1,0 +1,28 @@
+# Build output and local tooling
+/bin/
+/obj/
+.vs/
+*.user
+*.suo
+*.exe
+*.dll
+*.pdb
+*.log
+*.tmp
+*.lnk
+*.zip
+Thumbs.db
+Desktop.ini
+
+# Clipboard data and user state must never be versioned
+History/
+*.xclip
+*.xocr
+*.xpin
+preferences.dat
+panel.size
+.env
+.env.*
+*.pfx
+*.key
+*.pem

@@ -1,0 +1,168 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Windows.Controls.Primitives;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+namespace XClip {
+ internal sealed partial class Panel {
+  static void Verify(bool b,string s){if(!b)throw new Exception(s);Console.WriteLine("OK "+s);}
+  [STAThread]static int Main(){
+    int result=1;
+    var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
+    app.Startup+=async delegate{
+        try{
+            string dir=Path.GetFullPath(@"bin\window-test-"+Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(dir);
+            using(var p=new Panel(dir)){await p.WindowTests();}
+            result=0;
+        }catch(Exception e){Console.WriteLine(e);}
+        finally{app.Shutdown();}
+    };
+    app.Run();return result;
+  }
+  static async Task Within(Func<bool> f,string label){
+    for(int i=0;i<150 && !f();i++)await Task.Delay(25);
+    Verify(f(),label);
+  }
+  async Task CheckWindowSize(){
+    // Never activate the fixture or register a clipboard listener or a hotkey.
+    PositionPanel(true);await Task.Delay(150);
+    var screen=System.Windows.Forms.Screen.FromHandle(hwnd);
+    var before=Desktop.WindowBounds(hwnd);
+    Console.WriteLine("Window "+before+" DPI scale "+Dpi+" normal zoom "+panelZoom.ScaleX);
+    Verify(screen.WorkingArea.Contains(before) && before.Width==Math.Min(screen.WorkingArea.Width,WindowSize.PixelsAt(404,Dpi)),"bounded normal size on current display");
+    var grip=N<Grid>("GripLayer").Children.OfType<Thumb>().Single(t=>(string)t.Tag=="BR");
+    grip.RaiseEvent(new DragStartedEventArgs(0,0));
+    Verify(draggingSize && resizeEdge=="BR","grip routes to resize handler");
+    ResizeTo(new System.Drawing.Point(dragOrigin.X+48,dragOrigin.Y+54));await Task.Delay(100);
+    var expected=WindowSize.Stretch(screen.WorkingArea,before,"BR",48,54,Dpi);
+    Verify(Desktop.WindowBounds(hwnd)==expected,"drag bottom right changes actual bounds");
+    grip.RaiseEvent(new DragCompletedEventArgs(48,54,true));
+    await Task.Delay(90);
+    Verify(!draggingSize && Desktop.WindowBounds(hwnd)==before,"cancel grip restores original size");
+    grip.RaiseEvent(new DragStartedEventArgs(0,0));
+    ResizeTo(new System.Drawing.Point(dragOrigin.X+48,dragOrigin.Y+54));
+    grip.RaiseEvent(new DragCompletedEventArgs(48,54,false));await Task.Delay(95);
+    Verify(!draggingSize && normalSize.Width==Math.Max(WindowSize.MinWidth,(int)Math.Round(expected.Width/Dpi)),"completed grip persists logical size");
+    ChangeSize(1.12);await Task.Delay(190);
+    var larger=Desktop.WindowBounds(hwnd);
+    Verify(larger.Width>=before.Width && larger.Height>=before.Height && screen.WorkingArea.Contains(larger),"grow within work area");
+    Verify(Math.Abs(panelZoom.ScaleX-WindowSize.Zoom(frameHost.ActualWidth,frameHost.ActualHeight,false))<.01 && panelZoom.ScaleX==panelZoom.ScaleY,"live uniform zoom after resize");
+    SwitchFullscreen();await Task.Delay(200);
+    Verify(fullscreen && Desktop.WindowBounds(hwnd)==screen.Bounds && N<Grid>("GripLayer").Visibility==Visibility.Collapsed,"fullscreen fills current display");
+    Verify(Math.Abs(panelZoom.ScaleX-WindowSize.Zoom(frameHost.ActualWidth,frameHost.ActualHeight,true))<.01,"fullscreen scales content");
+    SwitchFullscreen();await Task.Delay(185);
+    Verify(!fullscreen && Desktop.WindowBounds(hwnd)==larger,"restore previous rectangle");
+    ChangeSize(.12);await Task.Delay(120);
+    var small=Desktop.WindowBounds(hwnd);
+    Verify(small.Width==Math.Min(screen.WorkingArea.Width,WindowSize.PixelsAt(344,Dpi)) && small.Height==Math.Min(screen.WorkingArea.Height,WindowSize.PixelsAt(450,Dpi)),"minimum size enforced");
+    ChangeSize(0);await Task.Delay(125);
+    var normal=Desktop.WindowBounds(hwnd);
+    Verify(normal.Size==before.Size && normalSize.Width==404 && normalSize.Height==530,"default size restored");
+    SwitchFullscreen();await Task.Delay(100);Hide();
+    Verify(!fullscreen && !window.IsVisible && normalSize.Width==404,"hiding exits fullscreen without saving full dimensions");
+    window.Left=-20000;window.Top=-20000;window.Show();window.UpdateLayout();
+    await Task.Delay(150);
+  }
+  async Task CheckMotion(){
+    Verify(rail.Count==rows.Count && rail.VisibleCount<rail.Count && rail.ActualHeight>0,"bounded live rail");
+    int middle=rail.First+rail.VisibleCount/2;
+    rail.Inspect(middle,false);
+    await Within(()=>previewRow==filtered[middle] && live.Contains(previewRow) && previewRow.Preview.Length>0,"hover loads the intended offscreen item");
+    await Task.Delay(390);
+    var card=feed.ItemContainerGenerator.ContainerFromIndex(middle) as ListBoxItem;
+    Verify(card!=null && (string)card.Tag=="spot" && card.Opacity>.99 && !copying,"active preview untouched");
+    var side=feed.ItemContainerGenerator.ContainerFromIndex(middle+1) as ListBoxItem;
+    Verify(side!=null && side.Opacity<.75 && ((ScaleTransform)side.RenderTransform).ScaleX<.96,"adjacent live preview reduced");
+    double y=card.TranslatePoint(new Point(0,card.ActualHeight/2),feed).Y;
+    Verify(Math.Abs(y-rail.CenterY(middle))<6,"live preview lines up with pointer");
+    for(int i=0;i<22;i++){
+        rail.Wheel(-120,rail.CenterY(rail.First+5));
+        await Task.Delay(18);
+        if(live.Count>14)throw new Exception("hover retained stale previews");
+    }
+    int current=rail.Current;
+    await Within(()=>previewRow==filtered[current] && live.Contains(previewRow) && previewRow.Preview.Length>0,"rapid wheel settles on final record");
+    rail.Pick(current);rail.Reset();await Task.Delay(210);
+    Verify(feed.SelectedIndex==current && previewRow==null && !copying && bridge==null,"click selects without clipboard write");
+    CancelBrowse(true);
+    feed.ScrollIntoView(rows[101]);window.UpdateLayout();
+    await Within(()=>rail.First+rail.VisibleCount==rows.Count && live.Contains(rows[101]),"scrollbar syncs to last markers");
+    var imageIndex=rows.Count-2;
+    rail.Inspect(imageIndex,true);
+    await Within(()=>previewRow==rows[imageIndex] && previewRow.Thumbnail!=null,"image expands on hover");
+    await Task.Delay(350);
+    var picture=feed.ItemContainerGenerator.ContainerFromIndex(imageIndex) as ListBoxItem;
+    Verify(picture!=null && picture.ActualHeight>185 && picture.Opacity==1,"image preview expands vertically");
+    rail.Reset();
+    Filter(2);window.UpdateLayout();
+    await Within(()=>rail.Count==1 && rail.First==0 && rows[imageIndex].Thumbnail!=null,"image-only rail");
+    var single=feed.ItemContainerGenerator.ContainerFromIndex(0) as ListBoxItem;
+    Verify(single!=null && Math.Abs(rail.CenterY(0)-single.ActualHeight/2)<2,"one marker sits beside the single card");
+    double start=rail.CenterY(0);
+    rail.Inspect(0,true);await Task.Delay(290);
+    Verify(Math.Abs(rail.CenterY(0)-start)<1 && single.ActualHeight>185,"still pointer does not lose an expanding preview");
+    rail.Reset();
+    Filter(0);window.UpdateLayout();await Task.Delay(260);
+    Verify(rail.Count==102 && rail.First==0 && live.Count<12,"all tab restores top and releases old items");
+  }
+  async Task CheckSearchWindow(){
+    var pinned=rows[4];
+    TogglePin(pinned);await Within(()=>!pinBusy && filtered[0]==pinned,"pin reorders visible virtual list");
+    searchBox.Text="test";
+    // All one hundred numbered captures and the first emoji sample contain "test".
+    await Within(()=>!searching && filtered.Count==101 && rail.Count==101 && live.Contains(pinned),"search refreshes viewport and rail");
+    await Task.Delay(180);
+    Verify(filtered[0]==pinned && pinned.Hit!=null && live.Count<12,"pinned result first without excessive previews");
+    rail.Inspect(9,false);
+    await Within(()=>previewRow==filtered[9] && live.Contains(previewRow),"search results support navigation");
+    rail.Reset();
+    searchBox.Text="test 95";await Within(()=>!searching && filtered.Count==1,"narrow live query");
+    Verify(filtered[0]==pinned,"narrow result still refers to original pin");
+    Hide();
+    Verify(session==null && query==null && searchBox.Text.Length==0 && matched.Count==0 && live.Count==0,"hiding drops active query and excerpts");
+    window.Show();window.UpdateLayout();await Task.Delay(120);
+    TogglePin(pinned);await Within(()=>!pinBusy && filtered[4]==pinned && !pinned.Pinned,"unpin restored chronological position");
+  }
+  async Task WindowTests(){
+    window.Topmost=false;window.Opacity=0;window.ShowActivated=false;window.IsHitTestVisible=false;window.Left=-20000;window.Top=-20000;
+    hwnd=new WindowInteropHelper(window).EnsureHandle();
+    Load();await Within(()=>loaded,"load");
+    string msg="X剪贴板 test 😆\r\n第二行";
+    Captured(false,Encoding.UTF8.GetBytes(msg));
+    await Within(()=>rows.Count==1,"saved while hidden");
+    var img=BitmapSource.Create(2,2,96,96,PixelFormats.Bgr24,null,new byte[]{255,33,120,255,55,55,32,96,10,83,2,22},6);
+    var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(img));
+    using(var stream=new MemoryStream()){enc.Save(stream);Captured(true,stream.ToArray());}
+    await Within(()=>rows.Count==2 && rows[0].IsImage,"image saved");
+    window.Show();window.UpdateLayout();
+    await Within(()=>live.Count==2 && rows[1].Preview!="" && rows[0].Thumbnail!=null,"realized text and preview");
+    Hide();await Task.Delay(75);
+    Verify(rows[1].Preview=="" && rows[0].Thumbnail==null,"release preview on hide");
+    window.Show();window.UpdateLayout();
+    await Within(()=>rows[1].Preview!="" && rows[0].Thumbnail!=null,"re-realize on show");
+    Filter(1);window.UpdateLayout();await Within(()=>rows[1].Preview!="" && rows[0].Thumbnail==null,"filter releases images");
+    Filter(0);window.UpdateLayout();await Within(()=>rows[0].Thumbnail!=null,"restore all");
+    TogglePause();
+    Captured(false,Encoding.UTF8.GetBytes("pause-test"));await Task.Delay(220);
+    Verify(rows.Count==2,"pause");TogglePause();
+    for(int i=0;i<100;i++)Captured(false,Encoding.UTF8.GetBytes("test "+i));
+    await Within(()=>rows.Count==102 && rows[0].Preview!="","live list with multiple captures");
+    await Task.Delay(250);
+    Console.WriteLine("live "+live.Count);
+    Verify(live.Count>0 && live.Count<13,"bounded realization");
+    await CheckWindowSize();await CheckMotion();await CheckSearchWindow();
+    feed.ScrollIntoView(rows[101]);window.UpdateLayout();
+    await Within(()=>rows[101].Preview!="" && rows[0].Preview=="","scroll loads new rows and releases old");
+    for(int i=0;i<100;i+=7){feed.ScrollIntoView(rows[i]);window.UpdateLayout();await Task.Delay(95);if(live.Count>12)throw new Exception("preview leak");}
+    Console.WriteLine("PASS: repeated scroll, live="+live.Count);
+    window.Hide();foreach(var row in rows)store.Delete(row.Entry);
+  }
+ }
+}
