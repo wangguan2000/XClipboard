@@ -235,7 +235,9 @@ namespace XClip
                 var source=new FileInfo(clip);
                 if(!source.Exists || source.Length!=e.SizeBytes ||
                     (source.Attributes&FileAttributes.ReparsePoint)!=0)return false;
-                string tmp=target+"."+Guid.NewGuid().ToString("N")+".part";
+                // Keep the atomic write in the same directory. A second ID
+                // appended to the full path can exceed the Framework path limit.
+                string tmp=Path.Combine(DirectoryPath,Guid.NewGuid().ToString("N")+IndexExtension+".part");
                 bool created=false;
                 try {
                     using(var file=new FileStream(tmp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){

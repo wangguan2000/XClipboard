@@ -48,7 +48,7 @@ namespace XClip
         }
         bool CanBrowse(int index){
             return index>=0 && index<filtered.Count && !erasing && !copying && !confirming &&
-                   !settings && !draggingSize && !exiting && menuRow==null;
+                   !settings && viewing==null && !draggingSize && !exiting && menuRow==null;
         }
         void UpdateRail(){
             if(rail==null)return;
@@ -190,11 +190,11 @@ namespace XClip
                 // remaining height so the cards below do not jump on collapse.
                 double height=element.ActualHeight;
                 element.BeginAnimation(FrameworkElement.MinHeightProperty,null);
-                if(!expand && height>44)element.BeginAnimation(FrameworkElement.MinHeightProperty,Ease(height,44,155));
+                if(!expand && height>48)element.BeginAnimation(FrameworkElement.MinHeightProperty,Ease(height,48,155));
             }
             var prop=row.IsImage?FrameworkElement.HeightProperty:FrameworkElement.MaxHeightProperty;
             double from=(double)element.GetValue(prop);
-            double to=row.IsImage?(expand?138:98):(expand?88:44);
+            double to=row.IsImage?(expand?138:98):(expand?96:48);
             if(!double.IsInfinity(from) && !double.IsNaN(from) && Math.Abs(from-to)>.01)
                 element.BeginAnimation(prop,Ease(from,to,155));
         }

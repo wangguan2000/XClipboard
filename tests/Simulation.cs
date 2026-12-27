@@ -98,7 +98,7 @@ static class Simulation
             Apply(false,true);
             Check(File.Exists(desk),"update including desktop");
             var registration=user.OpenSubKey(key);
-            Check((string)registration.GetValue("DisplayVersion")=="1.3.0","display version");
+            Check((string)registration.GetValue("DisplayVersion")=="1.4.2","display version");
             // Optional fixture paths point to earlier exported binaries. They are
             // copied to the isolated installation and never executed.
             foreach(string dir in previousBuilds){
@@ -112,8 +112,8 @@ static class Simulation
                 registration.SetValue("DisplayVersion",version);
                 Apply(false,true);
                 registration=user.OpenSubKey(key);
-                Check(AssemblyName.GetAssemblyName(file).Version==new Version(1,3,0,0) &&
-                    (string)registration.GetValue("DisplayVersion")=="1.3.0" && File.ReadAllText(history)=="synthetic",
+                Check(AssemblyName.GetAssemblyName(file).Version==new Version(1,4,2,0) &&
+                    (string)registration.GetValue("DisplayVersion")=="1.4.2" && File.ReadAllText(history)=="synthetic",
                     "isolated upgrade from "+version);
             }
             var run = user.CreateSubKey(startup);

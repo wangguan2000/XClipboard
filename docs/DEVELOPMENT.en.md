@@ -1,4 +1,4 @@
-# Build and test X Clipboard 1.3.0
+# Build and test X Clipboard 1.4.2
 
 [Project home](../README.md) · [中文](DEVELOPMENT.zh-CN.md) · [User guide](guide.en.md)
 
@@ -12,20 +12,20 @@ Run the following in 64-bit Windows PowerShell 5.1 from the repository root.
 .\build.ps1
 ```
 
-- `bin\XClip.exe` runs directly. Releases name this file `XClipboard-Portable.exe`.
-- `bin\Setup.exe` embeds the same executable, installs for the current user and copies itself as `Uninstall.exe`. The release file is named `XClipboard-Setup.exe`.
+- `bin\XClip.exe` runs directly. GitHub Releases lists it as `XClipboard-Portable.exe`. The build compresses `src\Panel.xaml` to `bin\Panel.xaml.gz` and embeds the markup in the app.
+- `bin\Setup.exe` embeds the same executable, installs for the current user and copies itself as `Uninstall.exe`. The published installer is named `XClipboard-Setup.exe`.
 - The application icon is [art/G1.ico](../art/G1.ico). [Icons.cs](../art/Icons.cs) contains the drawing code and stays outside the application build.
 
-The distributed binaries are unsigned. Local builds can have different timestamps and assembly IDs. The release checksums apply to the published files.
+The distributed binaries are unsigned. Local builds can have different timestamps and assembly IDs. The `SHA256SUMS.txt` file on GitHub Releases covers the published binaries and license.
 
 ## Tests and previews
 
 | Command | What it does |
 | --- | --- |
-| `.\build.ps1 -Test` | Tests storage, codecs, old settings, languages, themes, search, OCR, pinning, cleanup, navigation, scaling and shutdown. It uses a mock clipboard and an isolated installer simulation with an in-memory registry. |
-| `.\build.ps1 -WindowTest` | Exercises an invisible WPF window with synthetic data. Covers resize, cancel, full screen, reopening, categories, search, pinning and scrolling a virtualized list. Registers no hotkeys. |
-| `.\build.ps1 -Preview` | Renders the Chinese PNG overview and animated GIF in `bin\preview13`. The optional demo needs a local Simplified Chinese OCR pack. |
-| `.\bin\NavigationPreview.exe --en` | After compiling the preview tool, renders the English version into `bin\preview13-en` using local English OCR. Add `--still` to skip animation. |
+| `.\build.ps1 -Test` | Tests storage, codecs, old settings, languages, themes, search, OCR, image preview, DPI-aware typography, pinning, cleanup, navigation, scaling and shutdown. It uses a mock clipboard and an isolated installer simulation with an in-memory registry. |
+| `.\build.ps1 -WindowTest` | Exercises an invisible WPF window with synthetic data. Covers resize, cancel, full screen, reopening, categories, search, pinning, restoring the preview window and scrolling a virtualized list. Registers no hotkeys. |
+| `.\build.ps1 -Preview` | Renders Chinese interface screenshots and GIFs for search, image preview and text cards in `bin\preview142`. The optional demo needs a local Simplified Chinese OCR pack. |
+| `.\bin\NavigationPreview.exe --en` | After compiling the preview tool, renders the English version into `bin\preview142-en` using local English OCR. Add `--still` to skip animation or `--pictures-only` to render just the image workflow and Settings. |
 
 The preview uses the actual WPF controls, synthetic samples and a poster drawn by [NavigationPreview.cs](../art/NavigationPreview.cs). The preview build defines `RENDER_PREVIEW` for software rendering. Sample data and animation code are excluded from the app and installer. Generated test data belongs in `bin` and should stay out of commits.
 
@@ -39,6 +39,9 @@ The preview uses the actual WPF controls, synthetic samples and a poster drawn b
 | [Search.cs](../src/Search.cs), [SearchText.cs](../src/SearchText.cs) | Debounce, cancellation, category filtering, highlighted snippets and matching across case, width and East Asian spacing. The 8 MiB warm cache uses process-scoped protected memory. |
 | [ImageIndex.cs](../src/ImageIndex.cs), [ImageTextReader.cs](../src/ImageTextReader.cs) | Background indexing of saved and new images. Windows OCR reads pixels in memory at multiple scales using installed recognizers. |
 | [Panel.xaml](../src/Panel.xaml), [Interaction.cs](../src/Interaction.cs), [RowMenu.cs](../src/RowMenu.cs) | Categories, cleanup, settings, pin order, shortcuts, paste and item-specific confirmation. |
+| [PictureViewer.cs](../src/PictureViewer.cs), [PictureViewport.cs](../src/PictureViewport.cs) | Double-click timing, original-image decoding, cursor-centered zoom, bounded panning, DPI and window restoration. |
+| [OcrLayout.cs](../src/OcrLayout.cs) | Groups readings by image coordinates to preserve the main lines and alternative search terms. |
+| [TypographyTests.cs](../tests/TypographyTests.cs), [TextChecks.cs](../tests/TextChecks.cs) | Check WPF text, template-generated labels, highlighted matches, tooltips and the tray menu across two themes, four languages, four window sizes and five display scales. The app uses `Ideal` formatting, `Grayscale` rendering and `Fixed` hinting. WPF draws tray labels at the target DPI while Windows Forms handles input. |
 | [ClipRow.cs](../src/ClipRow.cs), [HistoryRail.cs](../src/HistoryRail.cs), [Navigation.cs](../src/Navigation.cs) | On-demand previews, thumbnail resolution, navigator hit testing and scroll synchronization. Browsing alone never pastes. |
 | [WindowSizing.cs](../src/WindowSizing.cs) | Scaling, eight drag regions, monitor limits and full-screen behavior. Normal dimensions are stored separately in `panel.size`. |
 | [Appearance.cs](../src/Appearance.cs), [SystemTheme.cs](../src/SystemTheme.cs), [Strings.cs](../src/Strings.cs) | Palettes, Windows theme notifications and interface strings in four languages. |

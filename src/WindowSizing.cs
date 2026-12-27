@@ -86,6 +86,7 @@ namespace XClip
         PixelPoint dragOrigin;
         double dragDpi,restoreDpi=1;
         readonly ScaleTransform panelZoom=new ScaleTransform();
+        double cardTextSize;
         string resizeEdge;
         Grid frameHost,contentArea;
         Border surface,shadow;
@@ -106,7 +107,7 @@ namespace XClip
             frameHost.SizeChanged+=delegate(object sender,SizeChangedEventArgs e){
                 ResizeContent(e.NewSize.Width,e.NewSize.Height);
             };
-            N<Grid>("Header").MouseLeftButtonDown+=delegate(object sender,MouseButtonEventArgs e){
+            MouseButtonEventHandler moveHeader=delegate(object sender,MouseButtonEventArgs e){
                 if(e.ChangedButton!=MouseButton.Left || erasing || confirming)return;
                 e.Handled=true;
                 if(e.ClickCount==2){SwitchFullscreen();return;}
@@ -116,6 +117,8 @@ namespace XClip
                     if(!exiting && window.IsVisible && !fullscreen)StayInBounds();
                 }catch(InvalidOperationException){}
             };
+            N<Grid>("Header").MouseLeftButtonDown+=moveHeader;
+            N<Grid>("PictureHeader").MouseLeftButtonDown+=moveHeader;
             Click("Fullscreen",SwitchFullscreen);
             foreach(UIElement element in N<Grid>("GripLayer").Children){
                 var grip=element as Thumb;
@@ -126,14 +129,28 @@ namespace XClip
             }
             ResizeContent(WindowSize.BaseWidth,WindowSize.BaseHeight);
         }
+        // Preserve proportional scaling, but place the type size on a device
+        // pixel at the current monitor DPI. Limit compensation on tiny displays.
+        internal static double BodySize(double scale){
+            if(scale<=0)return 16;
+            double pixels=Math.Max(14,Math.Round(16*scale,MidpointRounding.AwayFromZero));
+            return Math.Min(17,pixels/scale);
+        }
         void ResizeContent(double w,double h){
             if(w<1 || h<1)return;
             double z=WindowSize.Zoom(w,h,fullscreen);
+            if(viewing!=null)z=Math.Min(z,1);
             if(Math.Abs(panelZoom.ScaleX-z)>.00001){
                 panelZoom.ScaleX=panelZoom.ScaleY=z;
             }
+            double size=BodySize(z*VisualTreeHelper.GetDpi(frameHost).DpiScaleY);
+            if(Math.Abs(cardTextSize-size)>.00001){
+                cardTextSize=size;
+                window.Resources["CardTextSize"]=size;
+            }
             double r=fullscreen?0:Math.Min(32,21*z);
             shadow.CornerRadius=surface.CornerRadius=new CornerRadius(r);
+            if(viewing!=null)MeasurePicture();
         }
 
         void UpdateFullButton(){
@@ -205,6 +222,7 @@ namespace XClip
             if(!current.IsEmpty && current!=resizeStart)RememberSize(current);
         }
         void RememberSize(Pixels r){
+            if(viewing!=null)return;
             double d=Dpi;
             if(!normalSize.Save((int)Math.Round(r.Width/d),(int)Math.Round(r.Height/d)))
                 Notify("未能保存窗口大小");
@@ -232,7 +250,7 @@ namespace XClip
             screenChangeQueued=true;
             window.Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(delegate{
                 screenChangeQueued=false;
-                if(!exiting)StayInBounds();
+                if(!exiting){StayInBounds();ResizeContent(frameHost.ActualWidth,frameHost.ActualHeight);}
             }));
         }
         void ChangeSize(double factor){

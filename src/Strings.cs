@@ -47,6 +47,22 @@ namespace XClip
 
         static Strings()
         {
+            Add("双击放大查看，滚轮缩放", "Double-click to preview, then scroll to zoom.", "ダブルクリックでプレビュー、ホイールで拡大・縮小", "두 번 클릭하여 미리 보고 휠로 확대하거나 축소하세요.");
+            Add("图片预览", "Image preview", "画像プレビュー", "이미지 미리 보기");
+            Add("返回列表 (Esc)", "Back to history (Esc)", "履歴に戻る (Esc)", "기록으로 돌아가기 (Esc)");
+            Add("复制原图", "Copy original image", "元の画像をコピー", "원본 이미지 복사");
+            Add("正在打开原图…", "Opening original image…", "元の画像を読み込み中…", "원본 이미지를 여는 중…");
+            Add("滚轮缩放 · 拖动查看 · 双击切换原始大小", "Scroll to zoom · Drag to pan · Double-click for 100%", "ホイールで拡大縮小 · ドラッグで移動 · ダブルクリックで等倍", "휠로 확대/축소 · 끌어서 이동 · 두 번 클릭하여 원본 크기");
+            Add("放大 (+)", "Zoom in (+)", "拡大 (+)", "확대 (+)");
+            Add("缩小 (−)", "Zoom out (−)", "縮小 (−)", "축소 (−)");
+            Add("原始大小 (100%)", "Actual size (100%)", "実際のサイズ (100%)", "원본 크기 (100%)");
+            Add("适应窗口", "Fit to window", "全体表示", "창에 맞춤");
+            Add("点击⭐收藏", "⭐ Star on GitHub", "⭐ スターを付ける", "⭐ 스타 누르기");
+            Add("在浏览器中打开项目页，点击 Star 收藏", "Open the project in your browser and click Star", "ブラウザーでプロジェクトを開き、Star をクリック", "브라우저에서 프로젝트를 열고 Star를 누르세요");
+            Add("在默认浏览器中打开 GitHub 仓库", "Open the GitHub repository in your default browser", "既定のブラウザーで GitHub リポジトリを開く", "기본 브라우저에서 GitHub 저장소 열기");
+            Add("无法打开浏览器，请检查默认浏览器设置", "Couldn’t open the browser. Check your default browser.", "ブラウザーを開けません。既定の設定を確認してください。", "브라우저를 열 수 없습니다. 기본 브라우저 설정을 확인하세요.");
+            Add("剪贴板已变化，未覆盖新内容", "Clipboard changed. Your new content was kept.", "クリップボードが変更されたため、上書きしませんでした。", "클립보드가 변경되어 새 내용을 유지했습니다.");
+            Add("无法打开原图，请检查本地文件", "Couldn’t open the image. Check the local file.", "画像を開けません。ローカルファイルを確認してください。", "이미지를 열 수 없습니다. 로컬 파일을 확인하세요.");
             Add("搜索文本和图片中的文字", "Search text and words in images", "テキストと画像内の文字を検索", "텍스트 및 이미지 속 글자 검색");
             Add("按 Ctrl + F 搜索，空格分隔多个关键词", "Ctrl + F to search. Separate keywords with spaces.", "Ctrl + F で検索。複数のキーワードはスペースで区切ります。", "Ctrl + F로 검색합니다. 여러 검색어는 공백으로 구분하세요.");
             Add("清空搜索", "Clear search", "検索をクリア", "검색어 지우기");

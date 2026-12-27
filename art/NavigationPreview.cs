@@ -15,7 +15,7 @@ using System.Windows.Media.Imaging;
 namespace XClip {
  internal sealed partial class Panel {
   static bool english;
-  static string Output { get { return Path.GetFullPath(english ? @"bin\preview13-en" : @"bin\preview13"); } }
+  static string Output { get { return Path.GetFullPath(english ? @"bin\preview142-en" : @"bin\preview142"); } }
   static string SearchTerm { get { return english ? "coast" : "海岸"; } }
   static Color C(string hex){return (Color)ColorConverter.ConvertFromString("#"+hex);}
   static Brush Solid(string hex){return new SolidColorBrush(C(hex));}
@@ -100,7 +100,7 @@ namespace XClip {
     int[] minutes={46,44,35,29,24,20};
     for(int i=samples.Length-1;i>=0;i--){
       bool picture=samples[i]==null;
-      var entry=store.Add(picture,picture?Sea():Encoding.UTF8.GetBytes(samples[i]));
+      var entry=store.Add(picture,picture?Itinerary():Encoding.UTF8.GetBytes(samples[i]));
       typeof(ClipEntry).GetProperty("Created",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
           .SetValue(entry,DateTime.Today.AddHours(9).AddMinutes(minutes[i]),null);
       var r=new ClipRow(entry,store);
@@ -250,7 +250,7 @@ namespace XClip {
       dc.DrawRectangle(Grad("E0EBFB","F0F2FA",25),null,new Rect(0,0,1312,692));
       dc.DrawImage(window.Icon,new Rect(45,26,36,36));
       Label(dc,Strings.T("X剪贴板"),91,24,25,"192B45",true);
-      Label(dc,"1.3.0",english?259:210,33,15,"506785",false);
+      Label(dc,"1.4.2",english?259:210,33,15,"506785",false);
       Label(dc,english ? "Ctrl + F  Search     /     Esc  Clear" : "Ctrl + F  搜索     /     Esc  清空搜索",1006,33,16,"486185",false);
       BitmapSource[] shots={found,popup,cleanup};
       string[] titles=english
@@ -275,8 +275,11 @@ namespace XClip {
         using(var panel=new Panel(dir)){
           if(english)panel.N<RadioButton>("English").IsChecked=true;
           await panel.Samples();
-          if(!args.Contains("--still"))await panel.Animate();
-          await panel.Showcase();
+          await panel.PictureDemo(!args.Contains("--still"));
+          if(!args.Contains("--pictures-only")){
+            if(!args.Contains("--still"))await panel.Animate();
+            await panel.Showcase();
+          }
           foreach(var row in panel.rows){row.Release();panel.store.Delete(row.Entry);}
         }
         status=0;

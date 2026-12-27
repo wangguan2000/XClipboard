@@ -1,8 +1,8 @@
-# X Clipboard user guide
+# X Clipboard 1.4.2 user guide
 
-[Project home](../README.md) · [中文](guide.zh-CN.md) · [Download v1.3.0](https://github.com/wangguan2000/XClipboard/releases/tag/v1.3.0)
+[Project home](../README.md) · [中文](guide.zh-CN.md) · [Repository](https://github.com/wangguan2000/XClipboard)
 
-## Upgrading from 1.0, 1.1 or 1.2
+## Upgrading from versions 1.0 through 1.4.1
 
 Right-click the old tray icon and choose **Quit**. Run the new installer over the previous version, or replace the portable EXE. Your saved history, hotkeys, theme, language and window size stay with your Windows account. If you move the EXE, turn off **Start at sign-in** before moving it and turn it back on from the new location.
 
@@ -22,6 +22,22 @@ Press **Ctrl + Alt + V** to open the panel. Press **Ctrl + F** to focus the fiel
 - Windows reads saved and newly copied images in the background. More results may appear as indexing completes. Long screenshots, blurry letters and handwriting may yield incorrect or missing results.
 - Hover over the search field to check which OCR languages are available. These are independent of the interface language. The app never downloads language packs. Restart it after adding a language in Windows. Without an OCR pack you can still search plain text and previously indexed images.
 - Search covers only the history this app captured. The first search of a large collection may take longer.
+
+### Preview an image
+
+Double-click an image card to open the original. Opening a preview leaves the system clipboard alone. Press Esc or click the back arrow to return to the same category and results. During cleanup, clicking a card only changes the selection.
+
+- Point at a detail and roll the mouse wheel to zoom. Drag with the left button or use the arrow keys to pan.
+- Use + and − to zoom around the center. Press 1 or click the percentage for actual pixels. Press 0 to fit the image to the window. Double-click inside the preview to switch between fit and actual size. Press F11 to toggle full screen.
+- A single click on an image card waits for the Windows double-click interval before copying or pasting. Click the copy icon on the card or in the viewer to copy the original immediately. Ctrl + C also copies the original in the viewer.
+
+### Text display and image search
+
+The app uses grayscale text smoothing throughout the panel, search field, context menus, settings, image controls, tray menu and installer. Windows draws native notifications and title bars. Image pixels and the text on your clipboard stay unchanged.
+
+Text cards and search results share a default type size of 16 device-independent pixels and a line height of 24. Text adjusts to the panel size and display scale. Press Ctrl + Plus to enlarge the panel or Ctrl + 0 to restore its default size.
+
+Right-click an image card to pin, unpin or delete it. Words inside images remain searchable locally. Copying an image puts the original picture on the clipboard. Version 1.4.2 can reuse image indexes from 1.4.0 and 1.4.1.
 
 ## 3. Pin items and protect them during cleanup
 
@@ -55,6 +71,8 @@ For long lists, the rail shows a continuous range of items. Scroll over it, hold
 - Click a card to paste into the previous window. If automatic paste is unavailable, use **Ctrl + V**. This can happen across privilege levels or in remote desktop sessions. Turn off **Paste on click** to copy only.
 - Use the left and right arrows to switch categories, up and down to select, Enter to use an item and Esc to go back or hide. The window's × hides it to the tray. Right-click the tray icon to pause, resume or quit. Pausing lasts for the current session.
 
+The bottom of Settings shows the repository link, **Star on GitHub** and the line `DON'T PANIC   别慌`. Clicking either link opens [the repository](https://github.com/wangguan2000/XClipboard) in your default browser. The app passes only the fixed URL. Click **Star** on GitHub to star the project.
+
 ## 7. Storage, deletion and uninstall
 
 Settings shows the storage used by history and opens `%LOCALAPPDATA%\XClip\History`. The parent folder contains `preferences.dat` and `panel.size`.
@@ -74,9 +92,9 @@ Quit from the tray and uninstall under **Windows Settings → Apps → Installed
 - Each text entry is limited to 8 MiB in UTF-16 including the terminator. PNG input is limited to 64 MiB, images to 16,777,216 pixels and each edge to 32,768 pixels. Rich text formatting and file operations in Explorer are outside the supported formats.
 - The app only captures while it is running and recording. A busy clipboard, very rapid changes, full disk, oversized item or sudden shutdown may prevent a write from completing. Normal exit gives pending work time to finish.
 
-## Verify a download
+## Check the local files
 
-The two EXEs are unsigned. Windows may identify the publisher as unknown. In PowerShell, run the line for the file you downloaded. Compare the output with [SHA256SUMS.txt](https://github.com/wangguan2000/XClipboard/releases/download/v1.3.0/SHA256SUMS.txt). If the values differ, do not run the file.
+The two EXEs are unsigned. Windows may identify the publisher as unknown. Open PowerShell in the folder containing the two EXEs. Run the command for your file and compare the output with `SHA256SUMS.txt` from the release page. If the values differ, do not run the file.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath .\XClipboard-Portable.exe

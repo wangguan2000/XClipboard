@@ -40,7 +40,7 @@ namespace XClip {
             for(int i=0;i<value.Length;i++){
                 char c=value[i];
                 if(c==' ' && i>0 && i+1<value.Length && (EastAsian(value[i-1]) || EastAsian(value[i+1])))continue;
-                result.Append(c);
+                result.Append(c=='\f'?'\n':c);
             }
             return result.ToString();
         }

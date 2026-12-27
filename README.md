@@ -12,21 +12,31 @@
 
 <p align="center">
   <a href="#中文">中文</a> · <a href="#english">English</a> ·
-  <a href="https://github.com/wangguan2000/XClipboard/releases/tag/v1.3.0">v1.3.0</a> ·
-  <a href="https://github.com/wangguan2000/XClipboard/releases/download/v1.3.0/SHA256SUMS.txt">SHA-256</a> ·
+  <a href="https://github.com/wangguan2000/XClipboard/releases/tag/v1.4.2">v1.4.2</a> ·
+  <a href="https://github.com/wangguan2000/XClipboard/releases/download/v1.4.2/SHA256SUMS.txt">SHA-256</a> ·
   <a href="LICENSE">MIT</a>
 </p>
 
 | Windows 11 | 下载 Download | 大小 Size |
 | --- | --- | ---: |
-| **免安装版 · Portable** | [XClipboard-Portable.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.3.0/XClipboard-Portable.exe) | 319.5 KiB |
-| **安装版 · Installer** | [XClipboard-Setup.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.3.0/XClipboard-Setup.exe) | 483 KiB |
+| **免安装版 · Portable** | [XClipboard-Portable.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.2/XClipboard-Portable.exe) | 314.5 KiB |
+| **安装版 · Installer** | [XClipboard-Setup.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.2/XClipboard-Setup.exe) | 481.5 KiB |
 
 **中文 · English · 日本語 · 한국어**　｜　齿轮 → 语言　·　Settings → Language
 
 ## 中文
 
-上周复制过一张海报，只记得上面有「海岸」两个字？按 **Ctrl + Alt + V** 打开 X剪贴板，再按 **Ctrl + F** 搜索「海岸」。之前复制的路线文字和海报会一起出现。点中海报就能粘贴原图。
+只记得上周复制的行程海报里有「海岸」两个字？按 **Ctrl + Alt + V** 打开 X剪贴板，再按 **Ctrl + F** 搜索「海岸」。双击海报，滚动鼠标滚轮看清集合时间。确认是要找的那张图后，点右上角的复制图标就能复制原图。
+
+![双击预览、文本卡片和设置底部的项目链接](docs/images/features-zh.png)
+
+### 查看原图和阅读文本
+
+<p align="center"><img src="docs/images/pictures-zh.gif" width="610" alt="打开原图、滚轮放大、拖动查看和切换到文本分类"></p>
+
+- **查看细节。** 鼠标指向要放大的位置后滚动滚轮，按住左键拖动画面。按 1 查看原始大小，按 0 适应窗口，按 Esc 回到原来的列表。
+- **灰度平滑。** v1.4.2 的卡片、搜索框、菜单、设置、悬浮提示和安装界面统一使用灰度抗锯齿。保留原有字号、字重和行距，搜索关键词继续高亮。
+- **复制图片。** 点击复制图标可立即复制原图。单击图片卡片会等待系统的双击间隔，再按设置复制或粘贴。
 
 ![浅色和深色界面，依次展示关键词搜索、右键置顶和全选时跳过置顶图片](docs/images/overview-zh.png)
 
@@ -47,13 +57,25 @@ X剪贴板的记录、搜索和图片识别全部在电脑上完成。应用**�
 
 Windows 自带的跨设备剪贴板同步由系统单独控制。需要将内容留在本机时，请在「设置 → 系统 → 剪贴板」中关闭跨设备同步。同一 Windows 账户下运行的其他程序仍可能读取内容。复制密码或验证码前，建议右击托盘图标选择「暂停记录」。
 
-**开始使用**　两个版本任选其一。免安装版双击即用，安装版仅为当前用户安装。升级前从托盘退出旧版，两版共用本机历史和设置。发布文件尚未签名，可先核对上方 SHA-256。
+只有主动点击设置底部的仓库链接或「点击⭐收藏」时，系统才会调用默认浏览器访问 GitHub。链接只含固定的仓库地址。需要收藏时，在 GitHub 页面上点击 Star。
+
+**开始使用**　免安装版双击即用，安装版仅为当前用户安装。升级前请从托盘退出旧版，两版共用本机历史和设置。两个 EXE 均未签名，可用[发布页的校验文件](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.2/SHA256SUMS.txt)核对下载。
 
 [中文使用指南](docs/guide.zh-CN.md) · [离线构建与测试](docs/DEVELOPMENT.zh-CN.md) · [查看源代码](src) · [MIT 许可证](LICENSE)
 
 ## English
 
-Remember a poster you copied last week, but only one word from its title? Press **Ctrl + Alt + V**, then **Ctrl + F** and type **coast**. The route note and the poster appear together. Select the poster to paste the original image.
+Only remember the word **coast** from last week’s itinerary? Press **Ctrl + Alt + V**, then **Ctrl + F** and search for **coast**. Double-click the poster and zoom in on the meeting time. Click the copy icon in the upper right to copy the original image.
+
+![Image preview, text cards and the project links in Settings](docs/images/features-en.png)
+
+### View images and read text cards
+
+<p align="center"><img src="docs/images/pictures-en.gif" width="610" alt="Preview an image, zoom, pan and switch to the Text tab"></p>
+
+- **Read the details.** Point at the area you want to see and turn the mouse wheel. Drag to pan. Press 1 for actual pixels, 0 to fit the image or Esc to return to the list.
+- **Grayscale text smoothing.** Version 1.4.2 uses grayscale antialiasing on cards, in the search field, menus, settings, tooltips and installer. Text keeps its original size, weight and line spacing. Search matches stay highlighted.
+- **Copy the picture.** Click the copy icon for immediate access to the original. A single click on the card waits for the Windows double-click interval before copying or pasting.
 
 ![The light and dark panels show keyword matches, the pin menu and a pinned image excluded from selection](docs/images/overview-en.png)
 
@@ -74,6 +96,8 @@ Capture, search and OCR all run on your PC. X Clipboard **makes no network reque
 
 Windows manages its own clipboard sync separately. For local-only use, disable cross-device sync under **Settings → System → Clipboard** in Windows. Other programs running as the same Windows user may still access the data. Before copying passwords or one-time codes, right-click the tray icon and choose **Pause capture**.
 
-**Get started**　Choose one download above. Run the portable EXE directly or install for the current user. Choose **Quit** from the tray before upgrading. Both builds share your history and settings. The binaries are unsigned. You can check the SHA-256 hashes above.
+Clicking the repository link or **Star on GitHub** in Settings opens the fixed project URL in your default browser. To star the project, click **Star** on GitHub.
+
+**Get started**　Run the portable EXE directly or install for the current user. Choose **Quit** from the tray before upgrading. Both builds share your history and settings. The binaries are unsigned. Compare the file hashes with [the release checksums](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.2/SHA256SUMS.txt).
 
 [User guide](docs/guide.en.md) · [Offline build and tests](docs/DEVELOPMENT.en.md) · [Source code](src) · [MIT license](LICENSE)

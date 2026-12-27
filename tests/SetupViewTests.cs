@@ -28,7 +28,25 @@ class SetupViewTests
                     panel.Measure(new Size(424,Double.PositiveInfinity));
                     panel.Arrange(new Rect(0,0,424,panel.DesiredSize.Height));
                     panel.UpdateLayout();
+                    TextChecks.Tree(panel,"setup "+lang+" dark="+mode+" removing="+removal);
+                    if(!removal && !((TextBlock)dialog.FindName("Hint")).Text.StartsWith("1.4.2"))
+                        throw new Exception("Installer version missing");
                     if(!removal && dialog.Title!=titles[lang])throw new Exception("Incorrect title");
+                    var errorBox=(ScrollViewer)dialog.FindName("ErrorBox");
+                    if(errorBox.Visibility!=Visibility.Collapsed)throw new Exception("Stale setup error");
+                    var message=(TextBlock)dialog.FindName("ErrorText");
+                    message.Text=new string('W',400);
+                    errorBox.Visibility=Visibility.Visible;
+                    panel.Measure(new Size(424,Double.PositiveInfinity));
+                    panel.Arrange(new Rect(0,0,424,panel.DesiredSize.Height));
+                    panel.UpdateLayout();
+                    TextChecks.Mode(message,"setup error");
+                    if(errorBox.ActualHeight<15 || errorBox.ActualHeight>73 || errorBox.ScrollableHeight<=0)
+                        throw new Exception("Setup error was not bounded");
+                    errorBox.Visibility=Visibility.Collapsed;
+                    panel.Measure(new Size(424,Double.PositiveInfinity));
+                    panel.Arrange(new Rect(0,0,424,panel.DesiredSize.Height));
+                    panel.UpdateLayout();
                     if(panel.DesiredSize.Height<140 || panel.DesiredSize.Height>520 || dialog.Icon==null)
                         throw new Exception("Setup layout is invalid");
                     var bmp=new RenderTargetBitmap(425,520,96,96,PixelFormats.Pbgra32);

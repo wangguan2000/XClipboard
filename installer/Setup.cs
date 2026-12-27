@@ -19,8 +19,8 @@ using Microsoft.Win32;
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly: AssemblyTitle("X剪贴板 安装程序")]
 [assembly: AssemblyProduct("X剪贴板")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.2.0")]
+[assembly: AssemblyFileVersion("1.4.2.0")]
 
 namespace XClipSetup
 {
@@ -245,7 +245,7 @@ namespace XClipSetup
         static void Register(byte[] payload, byte[] setup)
         {
             var values = new Dictionary<string, object> {
-                { "DisplayName", Name }, { "DisplayVersion", "1.3.0" }, { "InstallLocation", Root },
+                { "DisplayName", Name }, { "DisplayVersion", "1.4.2" }, { "InstallLocation", Root },
                 { "DisplayIcon", "\"" + AppFile + "\",0" },
                 { "UninstallString", "\"" + Uninstaller + "\" --uninstall" },
                 { "NoModify", 1 }, { "NoRepair", 1 },
@@ -452,6 +452,8 @@ namespace XClipSetup
         static Window CreateDialog(bool removing, Action complete)
         {
             var dialog = (Window)XamlReader.Parse(Layout);
+            if (Application.Current != null)
+                Application.Current.Resources[typeof(TextBlock)] = dialog.Resources[typeof(TextBlock)];
             bool dark = Dark();
             dialog.Background = Brush(dark ? 0x191C22 : 0xF5F6F9);
             dialog.Foreground = Brush(dark ? 0xF1F3F9 : 0x20242D);
@@ -461,6 +463,7 @@ namespace XClipSetup
             dialog.Resources["ButtonFill"] = Brush(dark ? 0x323845 : 0xE6E9EF);
             dialog.Resources["Chosen"] = Brush(dark ? 0x43516A : 0xFFFFFF);
             dialog.Resources["Accent"] = Brush(dark ? 0xB3D3FF : 0x155BCD);
+            dialog.Resources["ErrorInk"] = Brush(dark ? 0xFF9DA6 : 0xB02A3A);
             if (dark) dialog.SourceInitialized += delegate {
                 int enabled = 1;
                 DwmSetWindowAttribute(new WindowInteropHelper(dialog).Handle, 20, ref enabled, sizeof(int));
@@ -471,6 +474,8 @@ namespace XClipSetup
             var path = (TextBlock)dialog.FindName("Path");
             var desktop = (CheckBox)dialog.FindName("Desktop");
             var action = (Button)dialog.FindName("Confirm");
+            var error = (TextBlock)dialog.FindName("ErrorText");
+            var errorBox = (ScrollViewer)dialog.FindName("ErrorBox");
             var back = (Button)dialog.FindName("Back");
             var logo = (Image)dialog.FindName("Logo");
             IntPtr icon;
@@ -490,6 +495,7 @@ namespace XClipSetup
             bool finished = false;
             Action refresh = delegate
             {
+                errorBox.Visibility = Visibility.Collapsed;
                 dialog.FontFamily = new FontFamily(T("Microsoft YaHei UI", "Segoe UI", "Yu Gothic UI, Meiryo", "Malgun Gothic"));
                 dialog.Title = removing
                     ? T("卸载 X剪贴板", "Uninstall X Clipboard", "Xクリップボードの削除", "X 클립보드 제거")
@@ -506,7 +512,7 @@ namespace XClipSetup
                     : (removing
                        ? T("将移除程序、快捷方式和安装版的自启项。", "Removes the app, shortcuts and startup entry.",
                            "アプリ、ショートカット、自動起動の設定を削除します。", "앱, 바로 가기 및 시작 프로그램 항목을 제거합니다.")
-                       : "1.3.0   ·   " + T("仅为当前用户安装", "For this user only", "現在のユーザーのみ", "현재 사용자만"));
+                       : "1.4.2   ·   " + T("仅为当前用户安装", "For this user only", "現在のユーザーのみ", "현재 사용자만"));
                 caption.Text = removing
                     ? T("保留历史记录和设置", "History and settings retained", "履歴と設定の保存先", "기록 및 설정 유지")
                     : T("安装位置", "Installation folder", "インストール先", "설치 위치");
@@ -528,6 +534,7 @@ namespace XClipSetup
             back.Click += delegate { dialog.Close(); };
             action.Click += delegate
             {
+                errorBox.Visibility = Visibility.Collapsed;
                 try
                 {
                     if (finished)
@@ -544,7 +551,11 @@ namespace XClipSetup
                 }
                 catch (Exception e)
                 {
-                    MessageBox.Show(dialog, e.Message, dialog.Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+                    // Keep recoverable errors in the same themed and scaled window.
+                    error.Text = e.Message;
+                    errorBox.Visibility = Visibility.Visible;
+                    errorBox.ScrollToTop();
+                    errorBox.Focus();
                 }
                 finally { action.IsEnabled = true; }
             };
@@ -555,8 +566,14 @@ namespace XClipSetup
 <Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
  xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Background='#F5F6F9' Width='442'
  SizeToContent='Height' WindowStartupLocation='CenterScreen' ResizeMode='NoResize'
- FontFamily='Microsoft YaHei UI' FontSize='13' Foreground='#20242D' UseLayoutRounding='True'>
+ FontFamily='Microsoft YaHei UI' FontSize='13' Foreground='#151F2E' UseLayoutRounding='True' SnapsToDevicePixels='True'
+ TextOptions.TextFormattingMode='Ideal' TextOptions.TextHintingMode='Fixed'>
  <Window.Resources>
+  <Style TargetType='TextBlock'>
+   <Setter Property='TextOptions.TextRenderingMode' Value='Grayscale'/>
+   <Setter Property='TextOptions.TextFormattingMode' Value='Ideal'/>
+   <Setter Property='TextOptions.TextHintingMode' Value='Fixed'/>
+  </Style>
   <Style TargetType='RadioButton'>
    <Setter Property='Foreground' Value='{DynamicResource Secondary}'/>
    <Setter Property='FontSize' Value='12'/>
@@ -591,7 +608,7 @@ namespace XClipSetup
    </ControlTemplate></Setter.Value></Setter>
   </Style>
  </Window.Resources>
- <StackPanel Margin='24,25,24,22'>
+ <StackPanel Margin='24,25,24,22' TextOptions.TextHintingMode='Fixed'>
   <DockPanel>
    <Image x:Name='Logo' Width='58' Height='58' RenderOptions.BitmapScalingMode='HighQuality' Margin='0,0,15,0'/>
    <StackPanel VerticalAlignment='Center'>
@@ -614,6 +631,10 @@ namespace XClipSetup
    </StackPanel>
   </Border>
   <CheckBox x:Name='Desktop' Foreground='{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}' Margin='3,16,0,0' VerticalContentAlignment='Center'/>
+  <ScrollViewer x:Name='ErrorBox' Visibility='Collapsed' VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'
+                MaxHeight='72' Margin='0,12,0,0' AutomationProperties.Name='{Binding Text, ElementName=ErrorText}'>
+   <TextBlock x:Name='ErrorText' TextWrapping='Wrap' Foreground='{DynamicResource ErrorInk}' AutomationProperties.LiveSetting='Assertive'/>
+  </ScrollViewer>
   <StackPanel Orientation='Horizontal' HorizontalAlignment='Right' Margin='0,23,0,0'>
    <Button x:Name='Back' IsCancel='True' Content='取消' Margin='0,0,9,0'/>
    <Button x:Name='Confirm' Background='#1768EB' Foreground='White' IsDefault='True'/>

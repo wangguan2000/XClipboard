@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -24,7 +23,6 @@ namespace XClip {
     // Runs on a single background queue. Windows OCR receives pixels in memory,
     // never a file name, and no plaintext bitmap is written to disk.
     internal sealed class ImageTextReader : IImageTextReader {
-        const int MaxCharacters=480000;
         readonly List<Language> languages=new List<Language>();
         readonly List<OcrEngine> engines=new List<OcrEngine>();
         public string Profile { get; private set; }
@@ -46,7 +44,7 @@ namespace XClip {
                 if(language!=null)languages.Add(language);
             }
             if(languages.Count==0 && installed.Count!=0)languages.Add(installed[0]);
-            Profile="local3:"+String.Join(",",languages.Select(x=>x.LanguageTag));
+            Profile="local4:"+String.Join(",",languages.Select(x=>x.LanguageTag));
         }
         static string Base(Language language){return language.LanguageTag.Split('-')[0].ToLowerInvariant();}
         public void Idle(){engines.Clear();}
@@ -126,8 +124,7 @@ namespace XClip {
             int width=source.PixelWidth,height=source.PixelHeight;
             if(width<8 || height<5)return String.Empty;
             Warm();
-            var unique=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var output=new StringBuilder();
+            var page=new OcrLayout();
             // Keep a native-resolution pass, downsample for large headings and
             // enlarge small captures where the original type is only a few pixels.
             int completed=0;
@@ -144,15 +141,47 @@ namespace XClip {
                         input=new TransformedBitmap(source,new ScaleTransform(scale,scale));
                         input.Freeze();
                     }
-                    await Scan(input,unique,output,stop).ConfigureAwait(false);
+                    await Scan(input,scale,page,stop).ConfigureAwait(false);
                     completed++;
                 }catch(Exception){stop.ThrowIfCancellationRequested();}
-                if(output.Length>=MaxCharacters)return output.ToString(0,MaxCharacters);
+                if(page.Full)break;
             }
-            if(completed==0 && output.Length==0)throw new InvalidOperationException();
-            return output.ToString().TrimEnd();
+            stop.ThrowIfCancellationRequested();
+            string result=page.Build();
+            if(completed==0 && result.Length==0)throw new InvalidOperationException();
+            return result;
         }
-        async Task Scan(BitmapSource source,HashSet<string> unique,StringBuilder output,CancellationToken stop){
+        // A solid bullet can be reported as a standalone "0" on a magnified
+        // pass. Only reject solid, nearly square marks with contrasting corners.
+        // A real zero has a counter (the inside is background), even on dark UI.
+        internal static bool FilledMarker(BitmapSource src,Int32Rect rect){
+            int w=rect.Width,h=rect.Height;
+            if(w<8 || h<8 || w>96 || h>96 || w<h*.86 || w>h*1.14 ||
+               rect.X<0 || rect.Y<0 || rect.X+w>src.PixelWidth || rect.Y+h>src.PixelHeight ||
+               src.Format!=PixelFormats.Pbgra32)return false;
+            byte[] b=new byte[4*w*h];
+            try{
+                src.CopyPixels(rect,b,4*w,0);
+                int c=(w*(h/2)+w/2)*4,edge=0,mid=0,different=0;
+                for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+                    bool core=x>=w/4 && x<w-w/4 && y>=h/4 && y<h-h/4;
+                    bool corner=(x<w/6 || x>=w-w/6) && (y<h/6 || y>=h-h/6);
+                    if(!core && !corner)continue;
+                    int at=(y*w+x)*4;
+                    int delta=Math.Abs(b[at]-b[c])+Math.Abs(b[at+1]-b[c+1])+
+                        Math.Abs(b[at+2]-b[c+2])+Math.Abs(b[at+3]-b[c+3]);
+                    if(corner){edge++;if(delta>115)different++;}
+                    if(core){mid++;if(delta>38)return false;}
+                }
+                return mid>0 && edge>0 && different>=edge*.65;
+            }finally{Array.Clear(b,0,b.Length);}
+        }
+        static bool IsMarker(BitmapSource src,OcrLine line,int dx,int dy){
+            if(line.Words.Count!=1 || line.Text.Length!=1 || "0Oo〇○".IndexOf(line.Text[0])<0)return false;
+            var r=line.Words[0].BoundingRect;
+            return FilledMarker(src,new Int32Rect(dx+(int)r.Left,dy+(int)r.Top,(int)r.Width,(int)r.Height));
+        }
+        async Task Scan(BitmapSource source,double scale,OcrLayout page,CancellationToken stop){
             int width=source.PixelWidth,height=source.PixelHeight;
             int tile=(int)Math.Min(2400u,OcrEngine.MaxImageDimension);
             if(tile<256)throw new InvalidOperationException();
@@ -168,9 +197,9 @@ namespace XClip {
                             try{
                                 var result=await Run(engine,bitmap,stop).ConfigureAwait(false);
                                 foreach(var line in result.Lines){
-                                    string value=line.Text.Trim();
-                                    if(value.Length>0 && unique.Add(value))output.Append(value).Append('\n');
-                                    if(output.Length>=MaxCharacters)return;
+                                    if(IsMarker(source,line,x,y))continue;
+                                    page.Add(line,Base(engine.RecognizerLanguage),scale,x,y);
+                                    if(page.Full)return;
                                 }
                                 completed++;
                             }catch(Exception){stop.ThrowIfCancellationRequested();}

@@ -24,7 +24,7 @@ namespace XClip {
         void UpdateSearchHelp(){
             string value=Strings.T("按 Ctrl + F 搜索，空格分隔多个关键词");
             value+="\n"+Strings.T("图片文字由本机 Windows 离线识别");
-            if(reader!=null && reader.Profile.StartsWith("local3:",StringComparison.Ordinal))
+            if(reader!=null && reader.Profile.StartsWith("local4:",StringComparison.Ordinal))
                 value+="\n"+reader.Profile.Substring(7).Replace(",","  ·  ");
             window.Resources["UiSearchTip"]=value;
         }
@@ -87,6 +87,7 @@ namespace XClip {
         }
         void SearchChanged(){
             if(exiting || cleaning)return;
+            CancelImageClick();
             CloseRowMenu();Dismiss();StopSearch();
             Show("SearchHint",searchBox.Text.Length==0);
             Show("ClearSearch",searchBox.Text.Length>0);
@@ -174,6 +175,7 @@ namespace XClip {
             catch(Exception){if(term==query)lookupError=true;}
         }
         void DiscardResult(ClipRow row){
+            if(viewing==row)ClosePicture();
             row.Removed=true;failedImages.Remove(row);fastIndex.Forget(row.Entry);
             if(session!=null)session.Forget(row.Entry);
             matched.Remove(row);row.SetHit(null);

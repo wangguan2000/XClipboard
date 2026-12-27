@@ -25,6 +25,9 @@ namespace XClip
         private static void Main()
         {
             string root = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "store-test-" + Guid.NewGuid().ToString("N"));
+            // The clip fits under MAX_PATH, but appending a GUID to its full
+            // path for a temporary OCR file would exceed that limit.
+            root = root.PadRight(175, 's');
             var store = new HistoryStore(root);
             try
             {
@@ -37,6 +40,12 @@ namespace XClip
                 store.Delete(repeat);
                 ClipEntry second = store.Add(true, png);
                 Check(store.SizeBytes() == first.SizeBytes + second.SizeBytes, "folder size");
+                string profile;
+                Check(store.WriteImageText(second,"test1","initial") &&
+                    store.WriteImageText(second,"test2","updated") &&
+                    store.ReadImageText(second,out profile)=="updated" && profile=="test2" &&
+                    !Directory.EnumerateFiles(root,"*.part").Any(), "OCR cache in deep directory");
+                Console.WriteLine("PASS OCR cache creation and atomic update in deep directory");
                 string firstPath = Path.Combine(root, first.Id + ClipEntry.Extension);
                 string secondPath = Path.Combine(root, second.Id + ClipEntry.Extension);
                 byte[] ciphertext = File.ReadAllBytes(firstPath);

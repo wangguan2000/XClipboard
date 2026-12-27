@@ -65,10 +65,47 @@ namespace XClip {
     ChangeSize(0);await Task.Delay(125);
     var normal=Desktop.WindowBounds(hwnd);
     Verify(normal.Size==before.Size && normalSize.Width==404 && normalSize.Height==530,"default size restored");
+    await CheckPictureWindow();
     SwitchFullscreen();await Task.Delay(100);Hide();
     Verify(!fullscreen && !window.IsVisible && normalSize.Width==404,"hiding exits fullscreen without saving full dimensions");
     window.Left=-20000;window.Top=-20000;window.Show();window.UpdateLayout();
     await Task.Delay(150);
+  }
+  async Task CheckPictureWindow(){
+    clipboardVersion=()=>100;
+    Filter(2);window.UpdateLayout();
+    await Within(()=>filtered.Count==1 && filtered[0].Thumbnail!=null,"live viewer fixture");
+    var photo=filtered[0];
+    var screen=System.Windows.Forms.Screen.FromHandle(hwnd);
+    var before=Desktop.WindowBounds(hwnd);
+    int w=normalSize.Width,h=normalSize.Height;
+    DelayImageClick(photo);
+    Verify(StartImageDoubleClick(photo,2) && viewing==photo && !clickDelay.IsEnabled,"double-click cancels scheduled single-click in real window");
+    await Within(()=>picture!=null && pictureStage.ActualWidth>0,"real photo stage");
+    await Task.Delay(150);
+    var larger=Desktop.WindowBounds(hwnd);
+    Verify(larger==PreviewBounds(screen.WorkingArea,before,Dpi) && screen.WorkingArea.Contains(larger),"viewer grows to a bounded temporary window");
+    ActualPixels();
+    Verify(Math.Abs(picture.Scale*Dpi*panelZoom.ScaleX-1)<.00001,"physical pixels in real DPI context");
+    SwitchFullscreen();await Task.Delay(130);
+    Verify(fullscreen && Desktop.WindowBounds(hwnd)==screen.Bounds && viewing==photo,"photo fills current display on F11");
+    ClosePicture();await Task.Delay(200);
+    Verify(!fullscreen && Desktop.WindowBounds(hwnd)==before && normalSize.Width==w && normalSize.Height==h &&
+        original.Source==null && filtered.Count==1 && tab==2 && feed.SelectedItem==photo,"back restores window bounds, selected card and category");
+    SwitchFullscreen();await Task.Delay(130);
+    OpenPicture(photo);await Within(()=>picture!=null,"viewer from full list");
+    SwitchFullscreen();await Task.Delay(130);ClosePicture();await Task.Delay(160);
+    Verify(fullscreen && Desktop.WindowBounds(hwnd)==screen.Bounds,"closing restores previously fullscreen list");
+    SwitchFullscreen();await Task.Delay(130);
+    Verify(!fullscreen && Desktop.WindowBounds(hwnd)==before,"list still has original restore rectangle");
+    OpenPicture(photo);await Within(()=>picture!=null,"viewer before resizing");
+    var grip=N<Grid>("GripLayer").Children.OfType<Thumb>().Single(t=>(string)t.Tag=="BR");
+    grip.RaiseEvent(new DragStartedEventArgs(0,0));ResizeTo(new System.Drawing.Point(dragOrigin.X-90,dragOrigin.Y-76));
+    grip.RaiseEvent(new DragCompletedEventArgs(-90,-76,false));await Task.Delay(160);
+    Verify(normalSize.Width==w && normalSize.Height==h && picture.Fitted,"viewer resize is temporary and auto-fits");
+    Hide();await Task.Delay(75);
+    Verify(!window.IsVisible && original.Source==null && picture==null && !copying && bridge==null,"hide releases full image without clipboard access");
+    window.Show();Filter(0);window.UpdateLayout();await Task.Delay(180);
   }
   async Task CheckMotion(){
     Verify(rail.Count==rows.Count && rail.VisibleCount<rail.Count && rail.ActualHeight>0,"bounded live rail");
@@ -143,6 +180,7 @@ namespace XClip {
     await Within(()=>rows.Count==2 && rows[0].IsImage,"image saved");
     window.Show();window.UpdateLayout();
     await Within(()=>live.Count==2 && rows[1].Preview!="" && rows[0].Thumbnail!=null,"realized text and preview");
+    TextChecks.Tree((Visual)window.Content,"native history window");
     Hide();await Task.Delay(75);
     Verify(rows[1].Preview=="" && rows[0].Thumbnail==null,"release preview on hide");
     window.Show();window.UpdateLayout();

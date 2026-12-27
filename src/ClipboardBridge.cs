@@ -280,13 +280,17 @@ namespace XClip
 
         internal void Write(bool isImage, byte[] data, Action<bool> onComplete)
         {
+            WriteIfUnchanged(isImage,data,GetClipboardSequenceNumber(),onComplete);
+        }
+
+        internal void WriteIfUnchanged(bool isImage, byte[] data, uint expected, Action<bool> onComplete)
+        {
             lock (gate)
             {
                 if (disposed) return;
                 if (writing) { Dispatch(delegate { onComplete(false); }); return; }
                 writing = true;
             }
-            uint expected = GetClipboardSequenceNumber();
             ThreadPool.QueueUserWorkItem(delegate
             {
                 bool ok = false;
@@ -295,23 +299,31 @@ namespace XClip
                     // Finish all potentially expensive work before opening or emptying the clipboard.
                     byte[] primary = isImage ? data : ClipboardCodec.ToUnicode(data);
                     byte[] fallback = isImage ? ClipboardCodec.ToDib(data) : null;
-                    using (Block marker = new Block(BitConverter.GetBytes(1)))
-                    using (Block main = new Block(primary))
-                    using (Block bitmap = isImage ? new Block(fallback) : null)
+                    try
                     {
-                        if (Open(window))
+                        using (Block marker = new Block(BitConverter.GetBytes(1)))
+                        using (Block main = new Block(primary))
+                        using (Block bitmap = isImage ? new Block(fallback) : null)
                         {
-                            try
+                            if (Open(window))
                             {
-                                if (!disposed && (expected == 0 || expected == GetClipboardSequenceNumber()) &&
-                                    EmptyClipboard() && marker.GiveToSystem(exclude))
+                                try
                                 {
-                                    ok = main.GiveToSystem(isImage ? png : UnicodeText);
-                                    if (bitmap != null) ok |= bitmap.GiveToSystem(Dib);
+                                    if (!disposed && expected == GetClipboardSequenceNumber() &&
+                                        EmptyClipboard() && marker.GiveToSystem(exclude))
+                                    {
+                                        ok = main.GiveToSystem(isImage ? png : UnicodeText);
+                                        if (bitmap != null) ok |= bitmap.GiveToSystem(Dib);
+                                    }
                                 }
+                                finally { CloseClipboard(); }
                             }
-                            finally { CloseClipboard(); }
                         }
+                    }
+                    finally
+                    {
+                        if (!isImage) Array.Clear(primary,0,primary.Length);
+                        if (fallback!=null) Array.Clear(fallback,0,fallback.Length);
                     }
                 }
                 catch (Exception) { Report("无法将记录写入剪贴板"); }
@@ -409,7 +421,7 @@ namespace XClip
                    BigEndian(data, 8) == 13 && BigEndian(data, 12) == 0x49484452;
         }
 
-        static BitmapSource Decode(byte[] png)
+        internal static BitmapSource Decode(byte[] png)
         {
             if (!IsPng(png)) throw new InvalidDataException();
             Dimensions((int)BigEndian(png, 16), (int)BigEndian(png, 20));

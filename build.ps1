@@ -5,7 +5,14 @@ try {
     . .\refs.ps1
     New-Item -ItemType Directory -Path '.\bin' -Force | Out-Null
     $flags = $refs + @('/utf8output','/warnaserror+','/win32manifest:app.manifest','/win32icon:art\G1.ico')
-    $ui = $flags + @('/resource:src\Panel.xaml,Panel.xaml')
+    # Pack only the static markup. No external tools or executable packers.
+    $markup = [IO.File]::ReadAllBytes((Resolve-Path 'src\Panel.xaml').Path)
+    $raw = [IO.File]::Create((Join-Path $PSScriptRoot 'bin\Panel.xaml.gz'))
+    try {
+        $zip = [IO.Compression.GZipStream]::new($raw, [IO.Compression.CompressionMode]::Compress)
+        try { $zip.Write($markup, 0, $markup.Length) } finally { $zip.Dispose() }
+    } finally { $raw.Dispose() }
+    $ui = $flags + @('/resource:bin\Panel.xaml.gz,Panel.xaml.gz')
     & $csc @ui /target:winexe /out:bin\XClip.exe src\*.cs
     if ($LASTEXITCODE -ne 0) {throw 'App compilation failed'}
     & $csc @flags /target:winexe /out:bin\Setup.exe /resource:bin\XClip.exe,XClip.exe installer\Setup.cs
@@ -23,7 +30,7 @@ try {
         if ($LASTEXITCODE -ne 0) {throw 'Codec test compilation failed'}
         & .\bin\BridgeTests.exe
         if ($LASTEXITCODE -ne 0) {throw 'Codec tests failed'}
-        & $csc @ui /main:XClip.Panel /out:bin\AppTests.exe src\*.cs tests\AppTests.cs
+        & $csc @ui /main:XClip.Panel /out:bin\AppTests.exe src\*.cs tests\AppTests.cs tests\TextChecks.cs
         if ($LASTEXITCODE -ne 0) {throw 'Application test compilation failed'}
         & .\bin\AppTests.exe
         if ($LASTEXITCODE -ne 0) {throw 'Application tests failed'}
@@ -31,6 +38,14 @@ try {
         if ($LASTEXITCODE -ne 0) {throw 'Search and pin tests failed to compile'}
         & .\bin\SearchTests.exe
         if ($LASTEXITCODE -ne 0) {throw 'Search and pin tests failed'}
+        & $csc @ui /main:XClip.Panel /out:bin\PictureTests.exe src\*.cs tests\PictureTests.cs tests\TextChecks.cs
+        if ($LASTEXITCODE -ne 0) {throw 'Picture test compilation failed'}
+        & .\bin\PictureTests.exe
+        if ($LASTEXITCODE -ne 0) {throw 'Picture tests failed'}
+        & $csc @ui /main:XClip.Panel /out:bin\TypographyTests.exe src\*.cs tests\TypographyTests.cs tests\TextChecks.cs
+        if ($LASTEXITCODE -ne 0) {throw 'Typography test compilation failed'}
+        & .\bin\TypographyTests.exe
+        if ($LASTEXITCODE -ne 0) {throw 'Typography tests failed'}
         & $csc @ui /main:XClip.Panel /out:bin\NavigationTests.exe src\*.cs tests\NavigationTests.cs
         if ($LASTEXITCODE -ne 0) {throw 'Navigation test compilation failed'}
         & .\bin\NavigationTests.exe
@@ -51,7 +66,7 @@ try {
         if ($LASTEXITCODE -ne 0) {throw 'Mock clipboard test compilation failed'}
         & .\bin\FakeBridge.exe
         if ($LASTEXITCODE -ne 0) {throw 'Mock clipboard tests failed'}
-        & $csc @flags /main:SetupViewTests /out:bin\SetupViewTests.exe installer\Setup.cs tests\SetupViewTests.cs
+        & $csc @flags /main:SetupViewTests /out:bin\SetupViewTests.exe installer\Setup.cs tests\SetupViewTests.cs tests\TextChecks.cs
         if ($LASTEXITCODE -ne 0) {throw 'Setup view test compilation failed'}
         & .\bin\SetupViewTests.exe
         if ($LASTEXITCODE -ne 0) {throw 'Setup view tests failed'}
@@ -68,13 +83,13 @@ try {
         } finally {Pop-Location}
     }
     if ($Preview) {
-        & $csc @ui /define:RENDER_PREVIEW /main:XClip.Panel /out:bin\NavigationPreview.exe src\*.cs art\NavigationPreview.cs art\Gif.cs
+        & $csc @ui /define:RENDER_PREVIEW /main:XClip.Panel /out:bin\NavigationPreview.exe src\*.cs art\NavigationPreview.cs art\PicturePreview.cs art\Gif.cs
         if ($LASTEXITCODE -ne 0) {throw 'Preview compilation failed'}
         & .\bin\NavigationPreview.exe
         if ($LASTEXITCODE -ne 0) {throw 'Preview export failed'}
     }
     if ($WindowTest) {
-        & $csc @ui /main:XClip.Panel /out:bin\WindowTests.exe src\*.cs tests\WindowTests.cs
+        & $csc @ui /main:XClip.Panel /out:bin\WindowTests.exe src\*.cs tests\WindowTests.cs tests\TextChecks.cs
         if ($LASTEXITCODE -ne 0) {throw 'Window test compilation failed'}
         & .\bin\WindowTests.exe
         if ($LASTEXITCODE -ne 0) {throw 'Window tests failed'}

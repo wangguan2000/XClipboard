@@ -79,8 +79,8 @@ namespace XClip {
                         ocrQueue.Clear();outstandingImages=0;
                     }else if(!row.Removed){
                         if(result==IndexResult.Failed)failedImages.Add(row);
+                        else failedImages.Remove(row);
                         if(result==IndexResult.Written){
-                            failedImages.Remove(row);
                             if(session!=null)session.Forget(row.Entry);
                             if(query!=null)MatchNewItem(row);
                         }

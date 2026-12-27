@@ -55,6 +55,7 @@ namespace XClip
         }
         void Filter(int index){
             if(confirming || erasing || tab==index)return;
+            CancelImageClick();
             ClearChecks();tab=index;
             N<RadioButton>(tabs[index]).IsChecked=true;
             Refresh();
@@ -99,6 +100,7 @@ namespace XClip
         void Clean(bool value){
             if(erasing || confirming || cleaning==value || (value && (pinBusy || searching)))return;
             if(value && filtered.Count==0){Notify("没有可清理的记录");return;}
+            CancelImageClick();
             CancelBrowse(true);
             ClearChecks();cleaning=value;
             if(value && SearchingText)Keyboard.ClearFocus();
@@ -127,7 +129,7 @@ namespace XClip
         }
         void Confirm(bool value){
             if(erasing || (value && (pinBusy || (checkedCount==0 && singleTarget==null))))return;
-            if(value){CancelBrowse(true);Dismiss();}
+            if(value){CancelImageClick();CancelBrowse(true);Dismiss();}
             confirming=value;
             if(value){
                 Set("ConfirmTitle",singleTarget!=null?Strings.T(singleTarget.Pinned?"删除这条置顶记录？":"删除这条记录？"):Strings.T("删除选中的 {0} 条记录？",checkedCount));
@@ -191,11 +193,13 @@ namespace XClip
         }
         void RowDown(object sender,MouseButtonEventArgs e){
             pressed=Resolve(e.OriginalSource); pressAt=e.GetPosition(feed);
+            if(StartImageDoubleClick(pressed,e.ClickCount)){pressed=null;e.Handled=true;}
         }
         void RowClick(object sender,MouseButtonEventArgs e){
             var row=pressed;pressed=null;
-            if(row!=null && row==Resolve(e.OriginalSource) && (e.GetPosition(feed)-pressAt).Length<6)
-                Choose(row,false);
+            if(row==null || row!=Resolve(e.OriginalSource) || (e.GetPosition(feed)-pressAt).Length>=6)return;
+            if(row.IsImage && !cleaning && !copying && viewing==null)DelayImageClick(row);
+            else Choose(row,false);
         }
         void CopyClick(object sender,RoutedEventArgs e){
             var b=e.OriginalSource as Button;
@@ -204,7 +208,9 @@ namespace XClip
             }
         }
         async void Choose(ClipRow row,bool copyOnly){
-            if(row==null || confirming || copying || erasing || exiting)return;
+            if(row==null || row.Removed || confirming || copying || erasing || exiting ||
+               (viewing!=null && (viewing!=row || !copyOnly)))return;
+            CancelImageClick();
             if(cleaning){
                 row.Marked=!row.Marked;checkedCount+=row.Marked?1:-1;UpdateFooter();return;
             }
@@ -222,7 +228,7 @@ namespace XClip
                     if(ticket==epoch && window.IsVisible)Notify("窗口或剪贴板已变化，请重新选择");
                     return;
                 }
-                bridge.Write(row.IsImage,data,async delegate(bool ok){
+                bridge.WriteIfUnchanged(row.IsImage,data,sequence,async delegate(bool ok){
                     Array.Clear(data,0,data.Length);
                     try{
                         if(ticket!=epoch || exiting)return;
@@ -240,6 +246,7 @@ namespace XClip
         }
         void Config(bool enable){
             if(confirming || erasing)return;
+            CancelImageClick();ClosePicture();
             CloseRowMenu();
             CancelBrowse(true);
             if(cleaning)Clean(false);
@@ -268,6 +275,15 @@ namespace XClip
             while(count>=1024 && i<4){count/=1024;++i;}
             return count.ToString(i==0?"0":"0.##")+" "+units[i];
         }
+        const string ProjectUrl="https://github.com/wangguan2000/XClipboard";
+        void OpenProject(){
+            if(!settings || exiting)return;
+            try{
+                // No HTTP client, tracking parameters, clipboard data or account actions.
+                using(Process.Start(new ProcessStartInfo(ProjectUrl){UseShellExecute=true})){}
+                Hide();
+            }catch(Exception){Notify("无法打开浏览器，请检查默认浏览器设置");}
+        }
         void OpenFolder(){
             try{
                 Directory.CreateDirectory(store.DirectoryPath);
@@ -292,6 +308,8 @@ namespace XClip
         }
         void KeyDown(object sender,KeyEventArgs e){
             Key key=e.Key==Key.System?e.SystemKey:e.Key==Key.ImeProcessed?e.ImeProcessedKey:e.Key;
+            CancelImageClick();
+            if(viewing!=null){PictureKey(key,e);return;}
             if(SearchKeys(key,e))return;
             if(MenuKey(key)){e.Handled=true;return;}
             if(recording){

@@ -275,6 +275,12 @@ namespace XClip {
             var bytes=Poster(darkMode);
             var result=await Task.Run(()=>native.ReadAsync(bytes,CancellationToken.None));
             string prepared=Keyword.Prepare(result,true);
+            Check(!prepared.Contains("\f") && !prepared.Contains("\0"),"search excludes index separators "+darkMode);
+            if(native.Profile.Contains("en-") && native.Profile.Contains("zh-Hans")){
+                Check(result.IndexOf("海岸会议纪要",StringComparison.Ordinal)>=0 &&
+                      result.IndexOf("海岸会议纪要",StringComparison.Ordinal)<result.IndexOf("73251",StringComparison.Ordinal),
+                      "main search lines in reading order "+darkMode);
+            }
             if(native.Profile.Contains("en-"))Check(new Keyword("orbit 73251").Match(prepared,true)!=null,"real Latin OCR "+darkMode);
             if(native.Profile.Contains("zh-Hans"))Check(new Keyword("海岸会议纪要").Match(prepared,true)!=null,"real Chinese OCR "+darkMode);
         }

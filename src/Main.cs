@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -20,8 +21,8 @@ using Forms=System.Windows.Forms;
 [assembly: AssemblyTitle("X剪贴板")]
 [assembly: AssemblyProduct("X剪贴板")]
 [assembly: AssemblyDescription("本地剪贴板历史")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.2.0")]
+[assembly: AssemblyFileVersion("1.4.2.0")]
 namespace XClip
 {
     internal static class Program
@@ -89,8 +90,13 @@ namespace XClip
         {
             store = new HistoryStore(Path.Combine(home,"History"));
             prefs = new Options(home);
-            using (var input=Assembly.GetExecutingAssembly().GetManifestResourceStream("Panel.xaml"))
+            using (var packed=Assembly.GetExecutingAssembly().GetManifestResourceStream("Panel.xaml.gz"))
+            using (var input=new GZipStream(packed,CompressionMode.Decompress))
                 window=(Window)XamlReader.Load(input);
+            // A ContentPresenter may create text inside a template scope.
+            // Make the same implicit style available at application scope.
+            if(Application.Current!=null)
+                Application.Current.Resources[typeof(TextBlock)]=window.Resources[typeof(TextBlock)];
             icon=System.Drawing.Icon.ExtractAssociatedIcon(Options.Executable);
             if(icon!=null){
                 IntPtr h;uint id;
@@ -109,9 +115,10 @@ namespace XClip
             feed.PreviewMouseLeftButtonDown+=RowDown;
             window.PreviewKeyDown+=KeyDown;
             window.Deactivated+=delegate{
+                CancelImageClick();
                 CloseRowMenu();
                 if(recording) StopRecording();
-                if(!settings && !cleaning && !copying && !exiting) Hide();
+                if(!settings && !cleaning && (!copying || viewing!=null) && !exiting) Hide();
             };
             window.Closing+=delegate(object s,CancelEventArgs e){
                 if(!exiting){ e.Cancel=true; Hide(); }
@@ -128,6 +135,8 @@ namespace XClip
             Click("Keep",delegate{Confirm(false);});
             Click("Erase",Erase);
             Click("Folder",OpenFolder);
+            Click("Repository",OpenProject);
+            Click("StarProject",OpenProject);
             Click("Shortcut",Record);
             N<CheckBox>("WinV").Click+=delegate {
                 bool requested=N<CheckBox>("WinV").IsChecked==true;
@@ -153,6 +162,7 @@ namespace XClip
             SetupSearch();
             SetupAppearance();
             InitializeRowMenu();
+            InitializeViewer();
             Refresh();
         }
         internal void Begin(bool silent)
@@ -213,6 +223,8 @@ namespace XClip
         internal void Open(bool center,bool config)
         {
             if(exiting || erasing || copying) return;
+            ClosePicture();
+            CancelImageClick();
             CloseRowMenu();
             if(prefs.Appearance==2)UpdateTheme();
             if(!window.IsActive) target=Desktop.Target(out targetPid);
@@ -238,6 +250,8 @@ namespace XClip
         {
             if(exiting || erasing || hiding) return;
             hiding=true;
+            CancelImageClick();
+            ClosePicture();
             CancelBrowse(true);
             CloseRowMenu();
             epoch++;
@@ -306,7 +320,7 @@ namespace XClip
                 }else if(!cleaning && Matches(row)){
                     InsertVisible(row,true);
                     UpdateFooter();
-                    if(window.IsVisible && !settings && previewRow==null && pendingPreview==null)
+                    if(window.IsVisible && !settings && viewing==null && previewRow==null && pendingPreview==null)
                         feed.ScrollIntoView(filtered[0]);
                 }
                 if(settings) UpdateSize();
@@ -318,6 +332,7 @@ namespace XClip
         {
             if(exiting)return;
             exiting=true;
+            CancelImageClick();ClosePicture();
             ReleaseSearch();indexStop.Cancel();ocrQueue.Clear();fastIndex.Close();
             CancelBrowse(true);
             toastTimer.Stop();

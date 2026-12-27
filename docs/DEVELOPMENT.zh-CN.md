@@ -1,4 +1,4 @@
-# 构建和测试 X剪贴板 1.3.0
+# 构建和测试 X剪贴板 1.4.2
 
 [项目首页](../README.md) · [English](DEVELOPMENT.en.md) · [使用指南](guide.zh-CN.md)
 
@@ -8,11 +8,11 @@ Windows 11 本地剪贴板历史工具。C# 5、WPF、.NET Framework 4.8。随�
 
 在 Windows 11 上用 64 位 Windows PowerShell 5.1 打开仓库根目录，运行 `.\build.ps1`。仅使用本机 .NET Framework 编译器、WPF 程序集和 `System32\WinMetadata`。构建无需网络、NuGet 或 Visual Studio。
 
-- `bin\XClip.exe` 为可直接运行的免安装版。
+- `bin\XClip.exe` 为可直接运行的免安装版。构建时将 `src\Panel.xaml` 压缩为 `bin\Panel.xaml.gz` 并内嵌到 EXE，启动时从程序集读取。
 - `bin\Setup.exe` 内嵌同一个 XClip.exe，按当前用户安装。安装时将自身复制为 Uninstall.exe。
-- `.\build.ps1 -Test` 额外运行旧版偏好读取、外观和语言组合、主题变更通知模拟、全文和图片文字搜索、置顶、清理保护、右键删除目标、安装窗口渲染、存储、图文编解码、多 DPI 窗口边界、横线命中与悬停、卡片动画、跨分类导航、WPF 布局与选择、退出收尾、模拟剪贴板和模拟安装测试。会用自行生成的明暗图片测试本机 Windows 文字识别，另有可重复的模拟识别测试。测试数据写入 bin，不读写系统剪贴板，模拟安装不写入用户注册表。
-- `.\build.ps1 -WindowTest` 验证真实窗口的拖动缩放、取消拖动、最小尺寸、全屏还原、窗口隐藏、重开、分类、搜索与置顶、滚轮导航与虚拟列表。使用不可见的 WPF 窗口和测试数据，不注册热键。
-- `.\build.ps1 -Preview` 使用示例数据在 `bin\preview13` 生成中文界面截图和搜索动图。运行 `.\bin\NavigationPreview.exe --en` 可在 `bin\preview13-en` 导出英文版。生成示例需要相应的本机 Windows OCR 语言包。可同时传入 `--still` 跳过 GIF。编译预览工具时会定义 `RENDER_PREVIEW`，用软件渲染逐帧采样 WPF 动画。示例、绘制代码和动图均不进入主程序或安装包。
+- `.\build.ps1 -Test` 额外运行旧版偏好读取、外观和语言组合、主题变更通知模拟、全文和图片文字搜索、置顶、清理保护、图片预览、DPI 文字排版、右键删除目标、安装窗口渲染、存储、图文编解码、多 DPI 窗口边界、横线命中与悬停、卡片动画、跨分类导航、WPF 布局与选择、退出收尾、模拟剪贴板和模拟安装测试。会用自行生成的明暗图片测试本机 Windows 文字识别，另有可重复的模拟识别测试。测试数据写入 bin，不读写系统剪贴板，模拟安装不写入用户注册表。
+- `.\build.ps1 -WindowTest` 验证真实窗口的拖动缩放、取消拖动、最小尺寸、全屏还原、窗口隐藏、重开、分类、搜索与置顶、滚轮导航、图片预览窗口还原与虚拟列表。使用不可见的 WPF 窗口和测试数据，不注册热键。
+- `.\build.ps1 -Preview` 使用示例数据在 `bin\preview142` 生成中文界面截图、搜索动图和图片预览动图。运行 `.\bin\NavigationPreview.exe --en` 可在 `bin\preview142-en` 导出英文版。生成示例需要相应的本机 Windows OCR 语言包。可传入 `--still` 跳过 GIF，或传入 `--pictures-only` 只演示图片预览、文字卡片和项目链接。编译预览工具时会定义 `RENDER_PREVIEW`，用软件渲染逐帧采样 WPF 动画。示例、绘制代码和动图均不进入主程序或安装包。
 - 构建使用 `art\G1.ico`。原始图标的矢量绘制代码位于 `art\Icons.cs`，不参与主程序构建。
 
 ## 代码位置
@@ -28,9 +28,12 @@ Windows 11 本地剪贴板历史工具。C# 5、WPF、.NET Framework 4.8。随�
 - `src\HistoryStore.cs` 使用 DPAPI CurrentUser 保护内容并以临时文件完成原子写入。保留旧版 .xclip 格式，.xpin 用作置顶标记，.xocr 存储按记录加密的文字识别结果。删除记录和提交识别结果共用同一把锁。
 - `src\Search.cs` 负责输入防抖、任务取消、分批显示、分类和命中片段。`src\SearchText.cs` 处理大小写、字符宽度、东亚文字间隔、多个关键词，以及有容量限制的进程内缓存。查询会话结束时释放明文缓存，预热缓存通过 ProtectedMemory 的 SameProcess 范围保护，预算 8 MiB。
 - `src\ImageIndex.cs` 调度旧图片与新截图的后台识别。`src\ImageTextReader.cs` 使用 Windows.Media.Ocr，将内存中的图像转换为灰度并分块，对大字和小字使用不同倍率。只使用本机已安装的识别引擎，不下载模型或语言包。
+- `src\PictureViewer.cs` 管理点击、双击、原图异步解码和预览窗口还原。`src\PictureViewport.cs` 将图像像素换算为窗口坐标，使滚轮围绕指针缩放，并约束拖动范围。
+- `src\OcrLayout.cs` 按原图坐标合并不同语言和缩放比例下的文字结果。主要内容和备选识别结果都可搜索。
+- `tests\TypographyTests.cs` 和 `tests\TextChecks.cs` 检查实际 WPF 控件、模板生成的文字、搜索高亮、独立的悬浮提示与托盘菜单。覆盖两种主题、四种语言、四档窗口大小与五档 DPI 缩放。窗口使用 `Ideal` 排版、`Grayscale` 抗锯齿与 `Fixed` 笔画对齐。托盘菜单保留 Windows Forms 交互，文字由 WPF 按目标屏幕的像素密度绘制。
 - `src\ClipRow.cs` 按可视范围异步读取文本和缩略图。根据界面倍率和显示器 DPI 选择预览图分辨率，限制并发解码，滚出视区后释放预览。
 - `src\Platform.cs` 管理设置、本地路径、窗口位置以及粘贴前的焦点校验。
 - `src\Hotkeys.cs` 默认使用 RegisterHotKey，主动开启 Win + V 时才启用键盘钩子。未记录按键序列。
 - `installer\Setup.cs` 实现安装、卸载、快捷方式、文件归属检查及失败回滚。
 
-GitHub Releases 中的 `XClipboard-Portable.exe` 和 `XClipboard-Setup.exe` 分别对应构建输出 `bin\XClip.exe` 和 `bin\Setup.exe`。本地重新编译可能产生不同的时间戳与程序集标识，因此发布校验值只适用于发布页提供的文件。
+GitHub 发布页的 `XClipboard-Portable.exe` 和 `XClipboard-Setup.exe` 分别对应 `bin\XClip.exe` 和 `bin\Setup.exe`。本地重新编译可能产生不同的时间戳与程序集标识，`SHA256SUMS.txt` 中的校验值只适用于随附文件。

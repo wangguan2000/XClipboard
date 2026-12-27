@@ -65,6 +65,7 @@ namespace XClip {
   }
   async Task Paint(string name){
    Layout();await Task.Delay(120);Layout();
+   TextChecks.Tree((Visual)window.Content,name);
    var bmp=new RenderTargetBitmap(808,1060,192,192,PixelFormats.Pbgra32);bmp.Render((Visual)window.Content);
    File.WriteAllBytes("bin/"+name+".png",Png(bmp));
   }

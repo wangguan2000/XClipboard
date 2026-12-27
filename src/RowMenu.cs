@@ -38,7 +38,7 @@ namespace XClip
 
         void InitializeRowMenu(){
             feed.PreviewMouseUp+=delegate(object sender,MouseButtonEventArgs e){
-                if(e.ChangedButton!=MouseButton.Right || confirming || copying || erasing || settings)return;
+                if(e.ChangedButton!=MouseButton.Right || confirming || copying || erasing || settings || viewing!=null)return;
                 var node=e.OriginalSource as DependencyObject;
                 var item=node==null ? null : ItemsControl.ContainerFromElement(feed,node) as ListBoxItem;
                 if(item==null)return;
@@ -66,7 +66,8 @@ namespace XClip
             });
         }
         void ShowRowMenu(ClipRow row,Point point){
-            if(row==null || pinBusy || !filtered.Contains(row) || erasing || confirming || settings || copying)return;
+            if(row==null || row.Removed || pinBusy || !filtered.Contains(row) || erasing || confirming || settings || copying || viewing!=null)return;
+            CancelImageClick();
             CancelBrowse(false);
             Dismiss();pressed=null;
             menuRow=row;
@@ -78,10 +79,11 @@ namespace XClip
             var menuBox=N<Border>("DeleteMenu");
             Show("RowPopup",true);
             menuBox.Margin=new Thickness();
-            menuBox.Measure(new Size(320,100));
+            menuBox.Measure(new Size(320,Double.PositiveInfinity));
             var host=(Grid)overlay.Parent;
             double x=Math.Max(6,Math.Min(point.X,host.ActualWidth-menuBox.DesiredSize.Width-7));
-            double y=Math.Max(6,Math.Min(point.Y,host.ActualHeight-menuBox.DesiredSize.Height-7));
+            double edge=x+menuBox.DesiredSize.Width>host.ActualWidth-24 && !fullscreen?23:7;
+            double y=Math.Max(6,Math.Min(point.Y,host.ActualHeight-menuBox.DesiredSize.Height-edge));
             menuBox.Margin=new Thickness(x,y,0,0);
             N<Button>("PinOne").Focus();
         }
@@ -102,7 +104,10 @@ namespace XClip
                     var row=menuRow;CloseRowMenu();
                     if(remove)AskSingleDelete(row);else TogglePin(row);
                 }else if(key==Key.Up || key==Key.Down || key==Key.Tab){
-                    N<Button>(N<Button>("PinOne").IsKeyboardFocusWithin?"RemoveOne":"PinOne").Focus();
+                    string[] items=new[]{"PinOne","RemoveOne"};
+                    int current=Array.FindIndex(items,n=>N<Button>(n).IsKeyboardFocusWithin);
+                    int delta=key==Key.Up || (key==Key.Tab && Keyboard.Modifiers==ModifierKeys.Shift)?-1:1;
+                    N<Button>(items[(Math.Max(current,0)+delta+items.Length)%items.Length]).Focus();
                 }else if(key==Key.Escape || key==Key.Apps)CloseRowMenu();
                 return true;
             }

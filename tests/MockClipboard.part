@@ -93,6 +93,21 @@ static Dictionary<uint,IntPtr> items = new Dictionary<uint,IntPtr>();
            seq++;
            Pump(400);
            Ensure(result == 2 && items.ContainsKey(png), "conflicting write cancelled");
+           uint before=seq;
+           bool? copied=null;
+           WriteIfUnchanged(false,Encoding.UTF8.GetBytes("earlier selection"),before-1,delegate(bool a){copied=a;});
+           Pump(200);
+           Ensure(copied==false && seq==before && items.ContainsKey(png),"earlier selection cannot overwrite a newer image");
+           copied=null;
+           WriteIfUnchanged(false,Encoding.UTF8.GetBytes("earlier selection"),0,delegate(bool a){copied=a;});
+           Pump(200);
+           Ensure(copied==false && seq==before && items.ContainsKey(png),"zero never bypasses clipboard version checks");
+           string textToRestore="海岸漫步\r\nCoast walk";
+           WriteIfUnchanged(false,Encoding.UTF8.GetBytes(textToRestore),before,delegate(bool a){copied=a;});
+           Pump(200);
+           Ensure(copied==true && items.ContainsKey(UnicodeText) && items.ContainsKey(exclude) && !items.ContainsKey(png) &&
+               Encoding.UTF8.GetString(ClipboardCodec.FromUnicode(CopyGlobal(UnicodeText,4096)))==textToRestore,
+               "history text replaces the image without adding a second history entry");
            EmptyClipboard();
         }
         [STAThread]
