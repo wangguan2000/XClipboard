@@ -140,7 +140,13 @@ namespace XClip {
             frameHost.RenderSize,panelZoom.ScaleX);
         Shot("initial",810,582);
         Assert(source.PixelWidth==1280 && source.PixelHeight==740 && source.IsFrozen &&
-               picture.Fitted && Math.Abs(pictureStage.ActualWidth-(frameHost.ActualWidth-72))<=1 && bridge==null,"loads full original instead of thumbnail without clipboard access");
+               picture.Fitted && bridge==null,"loads full original instead of thumbnail without clipboard access");
+        // Each side has 15 + 13 DIP margins, 6 DIP padding and two 1 DIP borders.
+        // WPF rounds each border to physical pixels independently.
+        double dpi=VisualTreeHelper.GetDpi(frameHost).DpiScaleX;
+        double inset=(15+13+6)*dpi+2*Math.Round(dpi);
+        Assert(Math.Abs((frameHost.ActualWidth-pictureStage.ActualWidth)*dpi-2*inset)<=1,
+               "preview fills the available width at DPI scale "+dpi);
         double z=picture.Zoom;
         var wheel=new MouseWheelEventArgs(Mouse.PrimaryDevice,Environment.TickCount,120){RoutedEvent=Mouse.MouseWheelEvent};
         pictureStage.RaiseEvent(wheel);

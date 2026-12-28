@@ -11,6 +11,8 @@ Right-click the old tray icon and choose **Quit**. Run the new installer over th
 - **Portable** — Save `XClipboard-Portable.exe` to a permanent local folder and double-click it. The EXE runs directly. History stays in your Windows profile.
 - **Installer** — Open `XClipboard-Setup.exe`. Review the location and choose whether to add a desktop shortcut. It installs in `%LOCALAPPDATA%\Programs\XClip` for the current user without administrator privileges.
 
+**Missing desktop icon?** Press Win + D, click an empty area of the desktop and press F5. If the icon is still missing, quit X Clipboard from the tray, run the updated v1.4.2 installer, select **Create a desktop shortcut** and click **Install**. The installer creates a missing shortcut or refreshes the existing icon. Your history and settings stay in place. If the icon is already visible, you can skip reinstalling.
+
 Both builds share the same settings and history. Only one instance runs in a sign-in session. Quit from the tray before switching builds. On first launch, open the gear menu and select **English** in the row labeled **语言**. The installer has its own language switch.
 
 ## 2. Search notes and screenshots

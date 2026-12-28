@@ -20,7 +20,7 @@
 | Windows 11 | 下载 Download | 大小 Size |
 | --- | --- | ---: |
 | **免安装版 · Portable** | [XClipboard-Portable.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.2/XClipboard-Portable.exe) | 314.5 KiB |
-| **安装版 · Installer** | [XClipboard-Setup.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.2/XClipboard-Setup.exe) | 481.5 KiB |
+| **安装版 · Installer** | [XClipboard-Setup.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.2/XClipboard-Setup.exe) | 482 KiB |
 
 **中文 · English · 日本語 · 한국어**　｜　齿轮 → 语言　·　Settings → Language
 

@@ -51,10 +51,20 @@ static class Simulation
     const BindingFlags Flags = BindingFlags.NonPublic | BindingFlags.Static;
     static void Assign(string name, string value) { typeof(Setup).GetField(name, Flags).SetValue(null, value); }
     static string Constant(string name) { return (string)typeof(Setup).GetField(name, Flags).GetRawConstantValue(); }
+    static readonly Dictionary<string,int> notices = new Dictionary<string,int>();
+    static void Notice(int change, uint flags, string path, IntPtr extra)
+    {
+        bool installed = MemoryRegistry.CurrentUser.OpenSubKey(Constant("RegPath")) != null;
+        if (flags != 0x1005 || extra != IntPtr.Zero || Path.GetFileName(path) != "X剪贴板.lnk" ||
+            !path.StartsWith(LocalFolders.Sandbox+Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
+            installed != (change != 4) || File.Exists(path) != installed)
+            throw new Exception("Unexpected or premature shell notification");
+        notices.Add(path,change);
+    }
     static void Apply(bool remove,bool desktop)
     {
-        try { typeof(Setup).GetMethod("Apply", Flags).Invoke(null,new object[]{remove,desktop}); }
-        catch(TargetInvocationException e) { throw e.InnerException; }
+        notices.Clear();
+        Setup.Apply(remove,desktop,Notice);
     }
     static void Check(bool value, string name)
     {
@@ -90,13 +100,37 @@ static class Simulation
                 bool rejected=false;
                 try { Apply(false,true); }
                 catch(InvalidOperationException) {rejected=true;}
-                Check(rejected && !Directory.Exists(root),"busy check");
+                Check(rejected && !Directory.Exists(root) && notices.Count==0,"busy check");
             }
+            Directory.CreateDirectory(Path.GetDirectoryName(desk));
+            File.WriteAllText(desk,"foreign");
+            bool conflict=false;
+            try { Apply(false,true); }
+            catch(IOException) { conflict=true; }
+            Check(conflict && File.ReadAllText(desk)=="foreign" && !File.Exists(menu) && !File.Exists(file) &&
+                !File.Exists(uninstall) && notices.Count==0,"conflicting shortcut rolls back without shell notifications");
+            File.Delete(desk);
+            Apply(false,true);
+            Check(notices.Count==2 && notices[menu]==2 && notices[desk]==2,
+                "first install announces both final shortcut names");
+            byte[] desktopLink=File.ReadAllBytes(desk);
+            Apply(false,true);
+            Check(notices.Count==2 && notices[menu]==0x2000 && notices[desk]==0x2000 &&
+                Convert.ToBase64String(File.ReadAllBytes(desk))==Convert.ToBase64String(desktopLink),
+                "repair refreshes existing shortcuts without recreating the desktop item");
+            Apply(false,false);
+            Check(notices.Count==1 && notices[menu]==0x2000 && File.Exists(desk),
+                "unchecked upgrade leaves existing desktop shortcut alone");
+            Apply(true,false);
+            Check(notices.Count==2 && notices[menu]==4 && notices[desk]==4 && !File.Exists(desk),
+                "uninstall announces only removed shortcuts");
             Apply(false,false);
             Check(File.Exists(file) && File.Exists(uninstall) && File.Exists(menu) && !File.Exists(desk),"install without desktop");
+            Check(notices.Count==1 && notices[menu]==2,"unchecked install announces only the Start menu item");
             Check((string)user.OpenSubKey(key).GetValue("UninstallString") == "\"" + uninstall + "\" --uninstall","uninstall command");
             Apply(false,true);
-            Check(File.Exists(desk),"update including desktop");
+            Check(File.Exists(desk) && notices.Count==2 && notices[menu]==0x2000 && notices[desk]==2,
+                "upgrade creates and announces a previously absent desktop shortcut");
             var registration=user.OpenSubKey(key);
             Check((string)registration.GetValue("DisplayVersion")=="1.4.2","display version");
             // Optional fixture paths point to earlier exported binaries. They are
@@ -126,7 +160,7 @@ static class Simulation
             bool blocked=false;
             try { Apply(true,false); }
             catch(IOException) {blocked=true;}
-            Check(blocked && File.Exists(file) && File.Exists(uninstall) && File.Exists(menu) && File.Exists(desk),"reject modified target");
+            Check(blocked && notices.Count==0 && File.Exists(file) && File.Exists(uninstall) && File.Exists(menu) && File.Exists(desk),"reject modified target");
             File.WriteAllBytes(file,previous);
             Apply(true,false);
             Check(File.Exists(other) && File.ReadAllText(history)=="synthetic" && !File.Exists(file) && !File.Exists(uninstall) && !File.Exists(menu) && !File.Exists(desk),"uninstall keeps unrelated files and history");
@@ -135,6 +169,7 @@ static class Simulation
             run.SetValue("XClip","\""+file+"\" --startup");
             Apply(true,false);
             Check(run.GetValue("XClip")==null,"removed installed startup");
+            Check(notices.Count==1 && notices[menu]==4,"no notification for absent desktop link on removal");
             return 0;
         }
         catch(Exception e) {Console.WriteLine(e); return 1;}

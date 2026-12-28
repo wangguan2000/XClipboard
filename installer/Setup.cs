@@ -170,7 +170,15 @@ namespace XClipSetup
             }
         }
 
-        static void Apply(bool removing, bool desktop)
+        // Explorer may observe the short-lived staging name but miss the final
+        // rename. Notify it about committed shortcuts only, including repairs.
+        enum LinkChange { None = 0, Created = 0x0002, Deleted = 0x0004, Updated = 0x2000 }
+        const uint PathW = 0x0005, Flush = 0x1000; // SHCNF_PATHW | SHCNF_FLUSH
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        static extern void SHChangeNotify(int eventId, uint flags, string path, IntPtr unused);
+
+        internal static void Apply(bool removing, bool desktop, Action<int, uint, string, IntPtr> notify)
         {
             bool created;
             using (var gate = new Mutex(false, AppMutex, out created))
@@ -204,12 +212,13 @@ namespace XClipSetup
                     catch (IOException) { if (!removing) throw; }
                 }
 
+                LinkChange menuChange, deskChange = LinkChange.None;
                 using (var changes = new Changes())
                 {
                     if (removing)
                     {
-                        RemoveLink(changes, menu);
-                        if (desk != null) RemoveLink(changes, desk);
+                        menuChange = RemoveLink(changes, menu);
+                        if (desk != null) deskChange = RemoveLink(changes, desk);
                         if (File.Exists(AppFile)) changes.RemoveFile(AppFile);
                         // The running uninstaller cannot normally be deleted. Move just that
                         // registered file to the user's local temp directory, never run a script.
@@ -226,12 +235,16 @@ namespace XClipSetup
                         Directory.CreateDirectory(Root);
                         changes.PutFile(AppFile, payload);
                         changes.PutFile(Uninstaller, setup);
-                        AddLink(changes, menu);
-                        if (desktop) AddLink(changes, desk);
+                        menuChange = AddLink(changes, menu);
+                        if (desktop) deskChange = AddLink(changes, desk);
                         Register(payload, setup);
                     }
                     changes.Commit();
                 }
+                if (menuChange != LinkChange.None)
+                    notify((int)menuChange, PathW | Flush, menu, IntPtr.Zero);
+                if (deskChange != LinkChange.None)
+                    notify((int)deskChange, PathW | Flush, desk, IntPtr.Zero);
                 if (removing)
                 {
                     // Never recurse. Leave any other files or directories alone.
@@ -405,14 +418,16 @@ namespace XClipSetup
             finally { Marshal.FinalReleaseComObject(link); }
         }
 
-        static void RemoveLink(Changes changes, string path)
+        static LinkChange RemoveLink(Changes changes, string path)
         {
-            if (OwnLink(path)) changes.RemoveFile(path);
+            if (!OwnLink(path)) return LinkChange.None;
+            changes.RemoveFile(path);
+            return LinkChange.Deleted;
         }
 
-        static void AddLink(Changes changes, string path)
+        static LinkChange AddLink(Changes changes, string path)
         {
-            if (OwnLink(path)) return;
+            if (OwnLink(path)) return LinkChange.Updated;
             if (File.Exists(path)) throw new IOException(T("已存在同名快捷方式，请先重命名后重试。",
                 "A shortcut with this name already exists. Rename it and try again.",
                 "同名のショートカットがあります。名前を変更して再試行してください。",
@@ -429,6 +444,7 @@ namespace XClipSetup
                 link.SetIconLocation(AppFile, 0);
                 ((IPersistFile)link).Save(staged, true);
                 changes.AddFile(staged, path);
+                return LinkChange.Created;
             }
             finally
             {
@@ -544,7 +560,7 @@ namespace XClipSetup
                         return;
                     }
                     action.IsEnabled = false;
-                    Apply(removing, desktop.IsChecked == true);
+                    Apply(removing, desktop.IsChecked == true, SHChangeNotify);
                     finished = true;
                     complete();
                     refresh();
