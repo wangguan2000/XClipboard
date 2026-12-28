@@ -52,7 +52,7 @@
       <Trigger Property="IsChecked" Value="True">
        <Setter TargetName="Tile" Property="Background" Value="{DynamicResource SegOn}"/>
        <Setter TargetName="Tile" Property="Effect"><Setter.Value><DropShadowEffect BlurRadius="5" Direction="270" ShadowDepth="1" Opacity="0.16" Color="#39506C"/></Setter.Value></Setter>
-       <Setter Property="Foreground" Value="{DynamicResource AccentInk}"/><Setter Property="FontWeight" Value="DemiBold"/>
+       <Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="FontWeight" Value="DemiBold"/>
       </Trigger>
      </ControlTemplate.Triggers>
     </ControlTemplate>
@@ -63,7 +63,7 @@
   </Style>
   <Style x:Key="SelectorBar" TargetType="Border">
    <Setter Property="Background" Value="{DynamicResource SegBar}"/><Setter Property="Padding" Value="3"/>
-   <Setter Property="CornerRadius" Value="10"/><Setter Property="Width" Value="226"/>
+   <Setter Property="CornerRadius" Value="10"/><Setter Property="Width" Value="214"/>
    <Setter Property="Height" Value="32"/><Setter Property="HorizontalAlignment" Value="Right"/>
   </Style>
   <Style x:Key="Switch" TargetType="CheckBox">
@@ -76,7 +76,7 @@
       </Border>
      </Border>
      <ControlTemplate.Triggers>
-      <Trigger Property="IsChecked" Value="True"><Setter TargetName="Rail" Property="Background" Value="#217BFA"/><Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/></Trigger>
+      <Trigger Property="IsChecked" Value="True"><Setter TargetName="Rail" Property="Background" Value="{DynamicResource ToggleOn}"/><Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/></Trigger>
       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Rail" Property="Opacity" Value="0.86"/></Trigger>
      </ControlTemplate.Triggers>
     </ControlTemplate>
@@ -134,10 +134,10 @@
      </Border>
      <ControlTemplate.Triggers>
       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource HoverEdge}"/><Setter TargetName="Frame" Property="Background" Value="{DynamicResource CardHover}"/></Trigger>
-      <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#4B98FF"/></Trigger>
+      <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource SelectedEdge}"/></Trigger>
       <Trigger Property="Tag" Value="spot"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource HoverEdge}"/><Setter TargetName="Frame" Property="Background" Value="{DynamicResource CardHover}"/></Trigger>
-      <Trigger Property="Tag" Value="chosen"><Setter TargetName="Frame" Property="BorderBrush" Value="#4B98FF"/></Trigger>
-      <DataTrigger Binding="{Binding Marked}" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="#569AFB"/><Setter TargetName="Frame" Property="Background" Value="{DynamicResource ActiveCard}"/></DataTrigger>
+      <Trigger Property="Tag" Value="chosen"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource SelectedEdge}"/></Trigger>
+      <DataTrigger Binding="{Binding Marked}" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource SelectedEdge}"/><Setter TargetName="Frame" Property="Background" Value="{DynamicResource ActiveCard}"/></DataTrigger>
      </ControlTemplate.Triggers>
     </ControlTemplate>
    </Setter.Value></Setter>
@@ -158,7 +158,7 @@
       <TextBlock Grid.Column="3" TextTrimming="CharacterEllipsis" Text="{Binding Dimensions}" FontSize="11" Foreground="{DynamicResource Subtle}" Margin="10,0,0,0" VerticalAlignment="Center"/>
      </Grid>
      <Grid Name="PinMark" Width="17" Height="17" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,28,0" Visibility="Collapsed" ToolTip="{DynamicResource UiPinned}" AutomationProperties.Name="{DynamicResource UiPinned}">
-      <Path Data="M9,1.5 L15,7.5 13.4,8.8 12.2,8.2 8.6,11.8 8.3,14.4 1.6,7.7 4.2,7.4 7.8,3.8 7.2,2.6 Z M5.1,11 L1.4,14.7" Fill="{DynamicResource Blue}" Stroke="{DynamicResource Blue}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+      <Path Data="M9,1.5 L15,7.5 13.4,8.8 12.2,8.2 8.6,11.8 8.3,14.4 1.6,7.7 4.2,7.4 7.8,3.8 7.2,2.6 Z M5.1,11 L1.4,14.7" Fill="{DynamicResource Accent}" Stroke="{DynamicResource Accent}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
      </Grid>
      <Button Name="Copy" Tag="copy" ToolTip="{DynamicResource UiCopyOnly}" HorizontalAlignment="Right" Foreground="{DynamicResource MutedIcon}" Margin="0,-2,-4,-2" Height="27" Width="28" MinWidth="28">
       <Path Style="{StaticResource LineIcon}" StrokeThickness="1.35" Width="16" Height="16" Data="M5.5,7 Q5.5,5.5 7,5.5 H13 Q14.5,5.5 14.5,7 V13 Q14.5,14.5 13,14.5 H7 Q5.5,14.5 5.5,13Z M2.8,10.5 Q1.5,10.5 1.5,9 V3 Q1.5,1.5 3,1.5 H9 Q10.5,1.5 10.5,2.8"/>
@@ -209,7 +209,7 @@
      <Setter TargetName="Copy" Property="Visibility" Value="Collapsed"/><Setter TargetName="Pick" Property="Visibility" Value="Visible"/>
     </DataTrigger>
     <DataTrigger Binding="{Binding Marked}" Value="True">
-     <Setter TargetName="Pick" Property="BorderBrush" Value="#1979FF"/><Setter TargetName="Pick" Property="Background" Value="#1979FF"/>
+     <Setter TargetName="Pick" Property="BorderBrush" Value="{DynamicResource ToggleOn}"/><Setter TargetName="Pick" Property="Background" Value="{DynamicResource ToggleOn}"/>
      <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
     </DataTrigger>
    </DataTemplate.Triggers>
@@ -258,7 +258,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource PaneEdge}"/>
         <Style.Triggers>
          <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource HoverEdge}"/></Trigger>
-         <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Blue}"/></Trigger>
+         <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".65"/></Trigger>
         </Style.Triggers>
        </Style>
@@ -271,7 +271,7 @@
           TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Grayscale" TextOptions.TextHintingMode="Fixed"
           AutomationProperties.Name="{DynamicResource UiSearch}" ToolTip="{DynamicResource UiSearchTip}" BorderThickness="0" Padding="0" FocusVisualStyle="{x:Null}"
           VerticalContentAlignment="Center" AcceptsReturn="False" AcceptsTab="False" TextWrapping="NoWrap"
-          IsUndoEnabled="False" SpellCheck.IsEnabled="False" SelectionBrush="#508CFF">
+          IsUndoEnabled="False" SpellCheck.IsEnabled="False" SelectionBrush="{DynamicResource Selection}">
         <TextBox.Template>
          <ControlTemplate TargetType="TextBox">
           <Border Background="Transparent">
@@ -295,9 +295,9 @@
      <Border Name="CleanupPolicy" Grid.Row="1" Margin="14,9,14,0" CornerRadius="10" Background="{DynamicResource Pill}" Visibility="Collapsed">
       <Grid Margin="11,0">
        <Grid.ColumnDefinitions><ColumnDefinition Width="23"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-       <Path Width="16" Height="16" VerticalAlignment="Center" HorizontalAlignment="Left" Stroke="{DynamicResource Blue}" StrokeThickness="1.45" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M9,1.5 L15,7.5 13.4,8.8 12.2,8.2 8.6,11.8 8.3,14.4 1.6,7.7 4.2,7.4 7.8,3.8 7.2,2.6 Z M5.1,11 L1.4,14.7"/>
-       <TextBlock Grid.Column="1" Name="PolicyLabel" Foreground="{DynamicResource AccentInk}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-       <TextBlock Grid.Column="2" Name="PolicyCount" Foreground="{DynamicResource AccentInk}" FontSize="12" FontWeight="DemiBold" Margin="6,0,0,0" VerticalAlignment="Center"/>
+       <Path Width="16" Height="16" VerticalAlignment="Center" HorizontalAlignment="Left" Stroke="{DynamicResource Accent}" StrokeThickness="1.45" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M9,1.5 L15,7.5 13.4,8.8 12.2,8.2 8.6,11.8 8.3,14.4 1.6,7.7 4.2,7.4 7.8,3.8 7.2,2.6 Z M5.1,11 L1.4,14.7"/>
+       <TextBlock Grid.Column="1" Name="PolicyLabel" Foreground="{DynamicResource Accent}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+       <TextBlock Grid.Column="2" Name="PolicyCount" Foreground="{DynamicResource Accent}" FontSize="12" FontWeight="DemiBold" Margin="6,0,0,0" VerticalAlignment="Center"/>
       </Grid>
      </Border>
      <Grid x:Name="RailHost" Grid.Row="2" HorizontalAlignment="Left" Margin="3,12,0,6" Width="40" Background="Transparent" Visibility="Collapsed"/>
@@ -318,11 +318,11 @@
        <Ellipse Width="116" Height="116" Fill="{DynamicResource EmptyCircle}"/>
        <Border Width="61" Height="73" CornerRadius="12" Background="{DynamicResource EmptyBack}" Margin="-16,-3,0,0" RenderTransformOrigin=".5,.5"><Border.RenderTransform><RotateTransform Angle="-13"/></Border.RenderTransform></Border>
        <Border Width="62" Height="76" CornerRadius="13" Background="{DynamicResource EmptySheet}" BorderBrush="{DynamicResource EmptyLine}" BorderThickness="1.6" Margin="12,5,0,0">
-        <Grid><Border Width="30" Height="12" CornerRadius="5" VerticalAlignment="Top" Background="#3280F3" Margin="0,-6,0,0"/>
-         <Path Data="M13,24 L45,24 M13,36 L45,36 M13,48 L32,48" Stroke="#78B1FB" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+        <Grid><Border Width="30" Height="12" CornerRadius="5" VerticalAlignment="Top" Background="{DynamicResource ToggleOn}" Margin="0,-6,0,0"/>
+         <Path Data="M13,24 L45,24 M13,36 L45,36 M13,48 L32,48" Stroke="{DynamicResource EmptyLine}" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
         </Grid>
        </Border>
-       <Path Data="M116,15 Q117,24 125,25 Q117,26 116,35 Q115,26 107,25 Q115,24 116,15 M22,74 Q23,80 29,81 Q23,82 22,88 Q21,82 15,81 Q21,80 22,74" Fill="#488DEB"/>
+       <Path Data="M116,15 Q117,24 125,25 Q117,26 116,35 Q115,26 107,25 Q115,24 116,15 M22,74 Q23,80 29,81 Q23,82 22,88 Q21,82 15,81 Q21,80 22,74" Fill="{DynamicResource SelectedEdge}"/>
       </Grid>
       <TextBlock x:Name="EmptyTitle"  FontSize="16" FontWeight="DemiBold" HorizontalAlignment="Center" Margin="0,15,0,7"/>
       <TextBlock x:Name="EmptyHint" TextWrapping="Wrap" MaxWidth="320"  TextAlignment="Center" LineHeight="21" Foreground="{DynamicResource Muted}"/>
@@ -339,7 +339,7 @@
         </Button>
        </Grid>
        <Grid x:Name="CleanFoot" Visibility="Collapsed">
-        <Button Name="PickAll"  HorizontalAlignment="Left" Foreground="{DynamicResource Blue}" Margin="-3,0,0,0"/>
+        <Button Name="PickAll"  HorizontalAlignment="Left" Foreground="{DynamicResource Accent}" Margin="-3,0,0,0"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
          <Button Name="Cancel" Content="{DynamicResource UiCancel}" Padding="12,0" Margin="0,0,5,0"/>
          <Button Name="Delete"  Foreground="White" Background="{DynamicResource RedButton}" Padding="13,0" MinWidth="84"/>
@@ -352,13 +352,16 @@
      <Border Style="{StaticResource Group}">
       <StackPanel>
        <Grid Height="44">
-        <TextBlock Text="{DynamicResource UiAppearance}" VerticalAlignment="Center" FontWeight="Medium"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="{DynamicResource UiAccentTip}">
+         <TextBlock Name="AppearanceLabel" Text="{DynamicResource UiAppearance}" FontWeight="Medium" VerticalAlignment="Center"/>
+         <Ellipse Name="AccentDot" Width="11" Height="11" Fill="{DynamicResource SystemAccent}" Stroke="{DynamicResource SelectedEdge}" StrokeThickness=".75" Margin="6,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource UiAccentTip}"/>
+        </StackPanel>
         <Border Style="{StaticResource SelectorBar}">
          <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1.55*"/></Grid.ColumnDefinitions>
           <RadioButton Name="Light" GroupName="Appearance" Content="{DynamicResource UiLight}" Style="{StaticResource Choice}" Grid.Column="0"/>
           <RadioButton Name="Dark" GroupName="Appearance" Content="{DynamicResource UiDark}" Style="{StaticResource Choice}" Grid.Column="1"/>
-          <RadioButton Name="SystemMode" GroupName="Appearance" Content="{DynamicResource UiSystem}" Style="{StaticResource Choice}" Grid.Column="2"/>
+          <RadioButton Name="SystemMode" ToolTip="{DynamicResource UiSystemTip}" GroupName="Appearance" Content="{DynamicResource UiSystem}" Style="{StaticResource Choice}" Grid.Column="2"/>
          </Grid>
         </Border>
        </Grid>
@@ -380,7 +383,7 @@
      <Border Style="{StaticResource Group}" Margin="0,9,0,0"><StackPanel>
       <Grid Height="40">
        <TextBlock Text="{DynamicResource UiOpenPanel}" VerticalAlignment="Center"/>
-       <Button Name="Shortcut" HorizontalAlignment="Right" Background="{DynamicResource Pill}" Foreground="{DynamicResource Blue}" FontWeight="DemiBold" Padding="12,0" Content="Ctrl + Alt + V" ToolTip="{DynamicResource UiShortcutTip}"/>
+       <Button Name="Shortcut" HorizontalAlignment="Right" Background="{DynamicResource Pill}" Foreground="{DynamicResource Accent}" FontWeight="DemiBold" Padding="12,0" Content="Ctrl + Alt + V" ToolTip="{DynamicResource UiShortcutTip}"/>
       </Grid>
       <Border Background="{DynamicResource Divider}" Height="1"/>
       <Grid Height="50">
@@ -402,7 +405,7 @@
        </Grid>
        <Border Background="{DynamicResource Divider}" Height="1"/>
        <Grid Height="38">
-        <Button Name="Folder" HorizontalAlignment="Left" Foreground="{DynamicResource Blue}" Margin="-5,0,0,0">
+        <Button Name="Folder" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}" Margin="-5,0,0,0">
          <StackPanel Orientation="Horizontal"><Path Style="{StaticResource LineIcon}" Margin="0,0,6,0" Width="18" Height="16" StrokeThickness="1.35" Data="M1,4 Q1,2 3,2 H6 L8,4 H15 Q17,4 17,6 V12.5 Q17,14.5 15,14.5 H3 Q1,14.5 1,12.5 Z M1,6.8 H17"/><TextBlock Text="{DynamicResource UiOpenFolder}"/></StackPanel>
         </Button>
         <Button Name="CleanFromSettings" Content="{DynamicResource UiClear}" HorizontalAlignment="Right" Foreground="{DynamicResource Red}" Margin="0,0,-5,0"/>
@@ -412,7 +415,7 @@
      <TextBlock Text="{DynamicResource UiPrivacy}" HorizontalAlignment="Center" Style="{StaticResource Sub}" FontSize="11.5" TextAlignment="Center" TextWrapping="Wrap" Margin="0,7,0,0"/>
      <Grid Name="ProjectFooter" Height="32" Margin="0,2,0,0" HorizontalAlignment="Center">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <Button Name="Repository" Height="26" Padding="4,0" Foreground="{DynamicResource Blue}" ToolTip="{DynamicResource UiProjectTip}" AutomationProperties.Name="{DynamicResource UiProjectTip}">
+      <Button Name="Repository" Height="26" Padding="4,0" Foreground="{DynamicResource Accent}" ToolTip="{DynamicResource UiProjectTip}" AutomationProperties.Name="{DynamicResource UiProjectTip}">
        <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
         <StackPanel Orientation="Horizontal">
          <TextBlock Name="ProjectLink" Text="github.com/wangguan2000/XClipboard" FontFamily="Segoe UI" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
@@ -473,7 +476,7 @@
           <Path Style="{StaticResource LineIcon}" Data="M2,8 H14 M8,2 V14" Width="16" Height="16"/>
          </Button>
          <Border Width="1" Height="17" Background="{DynamicResource Rule}" Margin="5,0"/>
-         <Button Name="PictureFit" Content="{DynamicResource UiFit}" Foreground="{DynamicResource Blue}" FontSize="12.5" Padding="7,0"/>
+         <Button Name="PictureFit" Content="{DynamicResource UiFit}" Foreground="{DynamicResource Accent}" FontSize="12.5" Padding="7,0"/>
         </StackPanel>
        </Border>
       </StackPanel>

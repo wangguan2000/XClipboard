@@ -67,7 +67,7 @@ namespace XClip {
             // Draw the production tray label into transparent pixels. GDI fallback
             // would not supply the antialiased alpha channel of the WPF layer.
             var ink=night?Drawing.Color.White:Drawing.Color.Black;
-            var renderer=new TrayRenderer(new TrayPalette(night?Drawing.Color.Black:Drawing.Color.White,night));
+            var renderer=new TrayRenderer(new TrayPalette(night?Drawing.Color.Black:Drawing.Color.White,night,Drawing.Color.Gray));
             int width=(int)(200*dpi),height=(int)(36*dpi);
             using(var bitmap=new Drawing.Bitmap(width,height))
             using(var item=new Forms.ToolStripMenuItem(Strings.T("打开 X剪贴板"))){

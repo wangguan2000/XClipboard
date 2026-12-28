@@ -16,16 +16,16 @@ namespace XClip {
  // Fixed palette across frames keeps the UI and the antialiased type stable.
  // Only the rectangles that changed since the preceding frame are encoded.
  internal static class Gif {
-   static BitmapPalette Palette(List<DemoFrame> frames){
+   static BitmapPalette Palette(List<DemoFrame> frames,int[] samples){
      int w=frames[0].Source.PixelWidth,h=frames[0].Source.PixelHeight;
      var v=new DrawingVisual();
      using(var dc=v.RenderOpen()){
        int n=0;
-       foreach(int ix in new[]{0,21,40,frames.Count-1}){
+       foreach(int ix in samples){
           dc.DrawImage(frames[ix].Source,new Rect(n%2*w,n/2*h,w,h));++n;
        }
      }
-     var atlas=new RenderTargetBitmap(w*2,h*2,96,96,PixelFormats.Pbgra32);atlas.Render(v);
+     var atlas=new RenderTargetBitmap(w*2,h*((samples.Length+1)/2),96,96,PixelFormats.Pbgra32);atlas.Render(v);
      var colors=new BitmapPalette(atlas,256).Colors.ToList();
      while(colors.Count<256)colors.Add(Colors.White);
      return new BitmapPalette(colors);
@@ -65,10 +65,10 @@ namespace XClip {
        dst.Write(b,start,p-start+1);
      }
    }
-   internal static void Write(string name,List<DemoFrame> frames){
+   internal static void Write(string name,List<DemoFrame> frames,int[] samples=null){
      int width=frames[0].Source.PixelWidth,height=frames[0].Source.PixelHeight;
      int[] pixels=new int[width*height];
-     var target=Palette(frames);var colors=target.Colors.ToArray();
+     var target=Palette(frames,samples??new[]{0,21,40,frames.Count-1});var colors=target.Colors.ToArray();
      var match=new Dictionary<int,byte>();
      byte[] prior=null;
      var indexed=new byte[pixels.Length];

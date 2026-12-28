@@ -148,6 +148,8 @@ namespace XClip
             Add("明", "Light", "ライト", "라이트");
             Add("暗", "Dark", "ダーク", "다크");
             Add("跟随系统", "System", "システム", "시스템");
+            Add("图标和界面颜色随 Windows 强调色变化", "The icon and interface follow the Windows accent color.", "アイコンと画面の配色は Windows のアクセント カラーに合わせて変わります。", "아이콘과 화면 색상이 Windows 강조색에 맞춰 바뀝니다.");
+            Add("同时跟随 Windows 的应用明暗模式", "Also follow the Windows app light or dark mode.", "Windows のアプリのライト／ダーク モードにも連動します。", "Windows 앱의 밝은 모드와 어두운 모드도 따릅니다.");
             Add("语言", "Language", "言語", "언어");
             Add("快捷键", "Shortcuts", "ショートカット", "단축키");
             Add("呼出面板", "Show panel", "パネルを表示", "패널 열기");

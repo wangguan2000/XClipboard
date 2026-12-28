@@ -12,19 +12,29 @@
 
 <p align="center">
   <a href="#中文">中文</a> · <a href="#english">English</a> ·
-  <a href="https://github.com/wangguan2000/XClipboard/releases/tag/v1.4.2">v1.4.2</a> ·
-  <a href="https://github.com/wangguan2000/XClipboard/releases/download/v1.4.2/SHA256SUMS.txt">SHA-256</a> ·
+  <a href="https://github.com/wangguan2000/XClipboard/releases/tag/v1.4.3">v1.4.3</a> ·
+  <a href="https://github.com/wangguan2000/XClipboard/releases/download/v1.4.3/SHA256SUMS.txt">SHA-256</a> ·
   <a href="LICENSE">MIT</a>
 </p>
 
 | Windows 11 | 下载 Download | 大小 Size |
 | --- | --- | ---: |
-| **免安装版 · Portable** | [XClipboard-Portable.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.2/XClipboard-Portable.exe) | 314.5 KiB |
-| **安装版 · Installer** | [XClipboard-Setup.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.2/XClipboard-Setup.exe) | 482 KiB |
+| **免安装版 · Portable** | [XClipboard-Portable.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.3/XClipboard-Portable.exe) | 330.5 KiB |
+| **安装版 · Installer** | [XClipboard-Setup.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.3/XClipboard-Setup.exe) | 519 KiB |
 
-**中文 · English · 日本語 · 한국어**　｜　齿轮 → 语言　·　Settings → Language
+**中文 · English · 日本語 · 한국어**　｜　齿轮 → 语言　·　Settings → Language　｜　[旧版下载 · Previous releases](https://github.com/wangguan2000/XClipboard/releases)
 
 ## 中文
+
+### 图标和界面跟随 Windows 换色
+
+在 **Windows 设置 → 个性化 → 颜色** 中更改强调色，G1 玻璃夹板、托盘图标、分类标签、搜索高亮和开关就会一起换色。选择「跟随系统」时，图标和面板还会随 Windows 应用模式切换明暗。选择「明」或「暗」可固定明暗，仍会同步强调色。
+
+<p align="center"><img src="docs/images/themes-zh.gif" width="816" alt="同一组搜索结果随 Windows 强调色切换蓝色、紫色、青绿和珊瑚橙，紫色图标在深色模式下显示浅色 X"></p>
+
+安装版还会更新安装器创建的桌面和开始菜单快捷方式。程序退出后，下次启动时会同步。两版的 EXE 文件图标保留经典蓝色。
+
+### 找回复制过的内容
 
 只记得上周复制的行程海报里有「海岸」两个字？按 **Ctrl + Alt + V** 打开 X剪贴板，再按 **Ctrl + F** 搜索「海岸」。双击海报，滚动鼠标滚轮看清集合时间。确认是要找的那张图后，点右上角的复制图标就能复制原图。
 
@@ -35,7 +45,7 @@
 <p align="center"><img src="docs/images/pictures-zh.gif" width="610" alt="打开原图、滚轮放大、拖动查看和切换到文本分类"></p>
 
 - **查看细节。** 鼠标指向要放大的位置后滚动滚轮，按住左键拖动画面。按 1 查看原始大小，按 0 适应窗口，按 Esc 回到原来的列表。
-- **灰度平滑。** v1.4.2 的卡片、搜索框、菜单、设置、悬浮提示和安装界面统一使用灰度抗锯齿。保留原有字号、字重和行距，搜索关键词继续高亮。
+- **灰度平滑。** 卡片、搜索框、菜单、设置、悬浮提示和安装界面统一使用灰度抗锯齿。保留原有字号、字重和行距，搜索关键词继续高亮。
 - **复制图片。** 点击复制图标可立即复制原图。单击图片卡片会等待系统的双击间隔，再按设置复制或粘贴。
 
 ![浅色和深色界面，依次展示关键词搜索、右键置顶和全选时跳过置顶图片](docs/images/overview-zh.png)
@@ -59,11 +69,21 @@ Windows 自带的跨设备剪贴板同步由系统单独控制。需要将内容
 
 只有主动点击设置底部的仓库链接或「点击⭐收藏」时，系统才会调用默认浏览器访问 GitHub。链接只含固定的仓库地址。需要收藏时，在 GitHub 页面上点击 Star。
 
-**开始使用**　免安装版双击即用，安装版仅为当前用户安装。升级前请从托盘退出旧版，两版共用本机历史和设置。两个 EXE 均未签名，可用[发布页的校验文件](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.2/SHA256SUMS.txt)核对下载。
+**开始使用**　免安装版双击即用，安装版仅为当前用户安装。升级前请从托盘退出旧版，两版共用本机历史和设置。两个 EXE 均未签名，可用[发布页的校验文件](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.3/SHA256SUMS.txt)核对下载。
 
 [中文使用指南](docs/guide.zh-CN.md) · [离线构建与测试](docs/DEVELOPMENT.zh-CN.md) · [查看源代码](src) · [MIT 许可证](LICENSE)
 
 ## English
+
+### An icon and interface that follow Windows
+
+Change the accent under **Windows Settings → Personalization → Colors**. The glass clipboard, tray icon, tabs, search highlights and switches update together. Choose **System** in X Clipboard to follow the Windows app mode too. **Light** and **Dark** keep the brightness fixed while still following the accent.
+
+<p align="center"><img src="docs/images/themes-en.gif" width="816" alt="The same search results in blue, violet, jade and coral, with a light X on the dark glass icon"></p>
+
+The installed edition also updates desktop and Start menu shortcuts created by the installer. If the app is closed, it catches up at the next launch. The EXE files keep the original blue icon.
+
+### Find something you copied
 
 Only remember the word **coast** from last week’s itinerary? Press **Ctrl + Alt + V**, then **Ctrl + F** and search for **coast**. Double-click the poster and zoom in on the meeting time. Click the copy icon in the upper right to copy the original image.
 
@@ -74,7 +94,7 @@ Only remember the word **coast** from last week’s itinerary? Press **Ctrl + Al
 <p align="center"><img src="docs/images/pictures-en.gif" width="610" alt="Preview an image, zoom, pan and switch to the Text tab"></p>
 
 - **Read the details.** Point at the area you want to see and turn the mouse wheel. Drag to pan. Press 1 for actual pixels, 0 to fit the image or Esc to return to the list.
-- **Grayscale text smoothing.** Version 1.4.2 uses grayscale antialiasing on cards, in the search field, menus, settings, tooltips and installer. Text keeps its original size, weight and line spacing. Search matches stay highlighted.
+- **Grayscale text smoothing.** X Clipboard uses grayscale antialiasing on cards, in the search field, menus, settings, tooltips and installer. Text keeps its original size, weight and line spacing. Search matches stay highlighted.
 - **Copy the picture.** Click the copy icon for immediate access to the original. A single click on the card waits for the Windows double-click interval before copying or pasting.
 
 ![The light and dark panels show keyword matches, the pin menu and a pinned image excluded from selection](docs/images/overview-en.png)
@@ -98,6 +118,6 @@ Windows manages its own clipboard sync separately. For local-only use, disable c
 
 Clicking the repository link or **Star on GitHub** in Settings opens the fixed project URL in your default browser. To star the project, click **Star** on GitHub.
 
-**Get started**　Run the portable EXE directly or install for the current user. Choose **Quit** from the tray before upgrading. Both builds share your history and settings. The binaries are unsigned. Compare the file hashes with [the release checksums](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.2/SHA256SUMS.txt).
+**Get started**　Run the portable EXE directly or install for the current user. Choose **Quit** from the tray before upgrading. Both builds share your history and settings. The binaries are unsigned. Compare the file hashes with [the release checksums](https://github.com/wangguan2000/XClipboard/releases/download/v1.4.3/SHA256SUMS.txt).
 
 [User guide](docs/guide.en.md) · [Offline build and tests](docs/DEVELOPMENT.en.md) · [Source code](src) · [MIT license](LICENSE)

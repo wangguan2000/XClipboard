@@ -53,6 +53,7 @@ internal static class ThemeTests
             }
             Check(true, "invalid version, length, key and flags fall back safely");
             Check(SystemTheme.IsChange(0x1a) && SystemTheme.IsChange(0x31a) &&
+                  SystemTheme.IsChange(0x320) && SystemTheme.IsChange(0x15) &&
                   !SystemTheme.IsChange(0x31d) && !SystemTheme.IsChange(0x312), "theme notifications");
             foreach (bool dark in new bool[] {false,true,false}) {
                 if (SystemTheme.Resolve(0,dark) || !SystemTheme.Resolve(1,dark) ||

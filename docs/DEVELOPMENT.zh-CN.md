@@ -1,4 +1,4 @@
-# 构建和测试 X剪贴板 1.4.2
+# 构建和测试 X剪贴板 1.4.3
 
 [项目首页](../README.md) · [English](DEVELOPMENT.en.md) · [使用指南](guide.zh-CN.md)
 
@@ -12,7 +12,7 @@ Windows 11 本地剪贴板历史工具。C# 5、WPF、.NET Framework 4.8。随�
 - `bin\Setup.exe` 内嵌同一个 XClip.exe，按当前用户安装。安装时将自身复制为 Uninstall.exe。
 - `.\build.ps1 -Test` 额外运行旧版偏好读取、外观和语言组合、主题变更通知模拟、全文和图片文字搜索、置顶、清理保护、图片预览、DPI 文字排版、右键删除目标、安装窗口渲染、存储、图文编解码、多 DPI 窗口边界、横线命中与悬停、卡片动画、跨分类导航、WPF 布局与选择、退出收尾、模拟剪贴板和模拟安装测试。会用自行生成的明暗图片测试本机 Windows 文字识别，另有可重复的模拟识别测试。测试数据写入 bin，不读写系统剪贴板，模拟安装不写入用户注册表。
 - `.\build.ps1 -WindowTest` 验证真实窗口的拖动缩放、取消拖动、最小尺寸、全屏还原、窗口隐藏、重开、分类、搜索与置顶、滚轮导航、图片预览窗口还原与虚拟列表。使用不可见的 WPF 窗口和测试数据，不注册热键。
-- `.\build.ps1 -Preview` 使用示例数据在 `bin\preview142` 生成中文界面截图、搜索动图和图片预览动图。运行 `.\bin\NavigationPreview.exe --en` 可在 `bin\preview142-en` 导出英文版。生成示例需要相应的本机 Windows OCR 语言包。可传入 `--still` 跳过 GIF，或传入 `--pictures-only` 只演示图片预览、文字卡片和项目链接。编译预览工具时会定义 `RENDER_PREVIEW`，用软件渲染逐帧采样 WPF 动画。示例、绘制代码和动图均不进入主程序或安装包。
+- `.\build.ps1 -Preview` 使用示例数据在 `bin\preview143` 生成中文界面截图、主题换色、搜索和图片预览动图。运行 `.\bin\NavigationPreview.exe --en` 可在 `bin\preview143-en` 导出英文版。生成示例需要相应的本机 Windows OCR 语言包。可传入 `--still` 跳过 GIF，`--themes-only` 只生成换色演示，或传入 `--pictures-only` 只演示图片预览、文字卡片和项目链接。编译预览工具时会定义 `RENDER_PREVIEW`，用软件渲染逐帧采样 WPF 动画。示例、绘制代码和动图均不进入主程序或安装包。
 - 构建使用 `art\G1.ico`。原始图标的矢量绘制代码位于 `art\Icons.cs`，不参与主程序构建。
 
 ## 代码位置
@@ -20,7 +20,10 @@ Windows 11 本地剪贴板历史工具。C# 5、WPF、.NET Framework 4.8。随�
 - `src\Main.cs` 负责单实例、窗口、托盘、监听和写入顺序。
 - `src\WindowSizing.cs` 控制八个拖动区域、统一布局缩放、显示器边界和全屏。独立的 panel.size 只保存普通窗口的逻辑宽高。旧版 preferences.dat 和历史文件无须迁移。
 - `src\HistoryRail.cs` 按可见行数绘制横线，以连续的索引区间覆盖当前分类。`src\Navigation.cs` 将悬停和点击映射到原始虚拟列表的实际卡片，联动现有纵向滚动条。浏览操作本身不会粘贴。
-- `src\Appearance.cs` 和 SystemTheme.cs 实现明暗色板及系统通知。跟随系统读取 AppsUseLightTheme。测试通过注入颜色模式模拟系统变更，无需更改注册表。
+- `src\SystemTheme.cs` 通过 Windows UISettings 读取强调色，监听 ColorValuesChanged 和窗口主题消息。「跟随系统」还读取 AppsUseLightTheme。界面更新在 WPF 调度线程合并处理。
+- `src\Accent.cs` 和 `src\Appearance.cs` 从系统原色计算文字、按钮、搜索和选中状态的颜色。`src\ThemeIcon.cs` 沿用 G1 轮廓绘制浅色和深色图标。`src\PanelIcon.cs` 负责更新窗口和托盘，并在退出时释放图标句柄。
+- `src\ShellIcons.cs` 负责安装版快捷方式。仅在安装目录生成含 10 档尺寸的 ICO 文件。同步前核对链接目标、描述、参数和图标来源，清理前校验图标文件内容。安装版在后台更新，免安装版跳过此流程。
+- `tests\AccentTests.cs` 检查 4,096 种强调色、明暗切换、四种语言的布局和托盘资源释放。`tests\ShortcutTests.cs` 在隔离目录检查图标更新、用户自定义图标和卸载清理。测试不修改 Windows 个性化设置。
 - `src\Strings.cs` 存放四种语言的界面文案，语言选择不会改写用户复制的内容。
 - `src\RowMenu.cs` 负责卡片右键菜单、置顶顺序和键盘操作。单条删除在确认前保留目标对象，避免异步刷新导致误删其他记录。
 - `src\Panel.xaml` 与 Interaction.cs 实现分类、选择删除、设置、快捷键编辑和粘贴流程。

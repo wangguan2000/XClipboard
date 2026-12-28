@@ -118,12 +118,15 @@ static class Simulation
             Check(notices.Count==2 && notices[menu]==0x2000 && notices[desk]==0x2000 &&
                 Convert.ToBase64String(File.ReadAllBytes(desk))==Convert.ToBase64String(desktopLink),
                 "repair refreshes existing shortcuts without recreating the desktop item");
+            ShortcutTests.Run(file,menu,desk);
             Apply(false,false);
             Check(notices.Count==1 && notices[menu]==0x2000 && File.Exists(desk),
                 "unchecked upgrade leaves existing desktop shortcut alone");
             Apply(true,false);
             Check(notices.Count==2 && notices[menu]==4 && notices[desk]==4 && !File.Exists(desk),
                 "uninstall announces only removed shortcuts");
+            Check(!Directory.Exists(root) || Directory.GetFiles(root,"XClip-G1-*.ico").Length==0,
+                "uninstall removes the generated icon cache");
             Apply(false,false);
             Check(File.Exists(file) && File.Exists(uninstall) && File.Exists(menu) && !File.Exists(desk),"install without desktop");
             Check(notices.Count==1 && notices[menu]==2,"unchecked install announces only the Start menu item");
@@ -132,7 +135,7 @@ static class Simulation
             Check(File.Exists(desk) && notices.Count==2 && notices[menu]==0x2000 && notices[desk]==2,
                 "upgrade creates and announces a previously absent desktop shortcut");
             var registration=user.OpenSubKey(key);
-            Check((string)registration.GetValue("DisplayVersion")=="1.4.2","display version");
+            Check((string)registration.GetValue("DisplayVersion")=="1.4.3","display version");
             // Optional fixture paths point to earlier exported binaries. They are
             // copied to the isolated installation and never executed.
             foreach(string dir in previousBuilds){
@@ -146,8 +149,8 @@ static class Simulation
                 registration.SetValue("DisplayVersion",version);
                 Apply(false,true);
                 registration=user.OpenSubKey(key);
-                Check(AssemblyName.GetAssemblyName(file).Version==new Version(1,4,2,0) &&
-                    (string)registration.GetValue("DisplayVersion")=="1.4.2" && File.ReadAllText(history)=="synthetic",
+                Check(AssemblyName.GetAssemblyName(file).Version==new Version(1,4,3,0) &&
+                    (string)registration.GetValue("DisplayVersion")=="1.4.3" && File.ReadAllText(history)=="synthetic",
                     "isolated upgrade from "+version);
             }
             var run = user.CreateSubKey(startup);

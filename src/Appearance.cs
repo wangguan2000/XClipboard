@@ -25,56 +25,41 @@ namespace XClip
             {"ControlInk", "3C4960", "D0D9E9"},
             {"Meta", "44536A", "C9D4E6"},
             {"Subtle", "5C6D86", "BAC6D9"},
-            {"Blue", "1768E5", "7EB8FF"},
-            {"AccentInk", "1262DC", "91C2FF"},
             {"Pane", "FFFFFF", "262A33"},
             {"PaneEdge", "E1E6F0", "393F4B"},
             {"WindowEdge", "CAD3DF", "4A5060"},
             {"Divider", "EBEFF4", "393F4A"},
             {"Rule", "DEE5F0", "343B47"},
             {"ShadowBase", "F5F7FA", "14171C"},
-            {"CardHover", "FBFDFF", "2A3341"},
-            {"HoverEdge", "A4C8FF", "4975AD"},
-            {"ActiveCard", "EEF6FF", "223A55"},
-            {"Press", "240E3875", "28FFFFFF"},
-            {"Hover", "120E3875", "12FFFFFF"},
-            {"Focus", "151E70EE", "203D91F2"},
             {"SegBar", "E6EBF2", "12151C"},
             {"SegText", "4C5B70", "CBD4E4"},
-            {"SegOn", "FFFFFF", "374356"},
             {"SegHover", "66FFFFFF", "22FFFFFF"},
             {"ToggleOff", "C8CFD9", "545D6E"},
             {"MutedIcon", "63738A", "A4B3C9"},
-            {"TextBadge", "E9F2FF", "273C5A"},
-            {"TextIcon", "2475E7", "85BCFF"},
-            {"PicBadge", "F2ECFF", "423456"},
-            {"PicIcon", "8057DC", "CAABFF"},
             {"PicBack", "F3F5FA", "191D26"},
             {"Circle", "B6C1D2", "728099"},
             {"Scroll", "548190A8", "709AA8C2"},
-            {"MatchBack", "DCEBFF", "274C78"},
-            {"MatchInk", "074DAA", "D2EBFF"},
             {"Red", "CB3544", "FF808A"},
             {"RedTint", "FFF0F1", "4C2D35"},
             {"RedButton", "D73F4C", "C8384B"},
             {"Veil", "44313C52", "8E02060D"},
-            {"Pill", "EDF3FE", "293D59"},
             {"Return", "EDF0F5", "3B414F"},
             {"ToastBG", "F0223049", "FAE7ECF5"},
             {"ToastInk", "FFFFFF", "16233A"},
             {"AmberBG", "FFF0D4", "4B371F"},
             {"Amber", "A56303", "FFC779"},
             {"Gold", "E59400", "FFCB53"},
-            {"EmptyCircle", "E5EFFF", "202E45"},
-            {"EmptyBack", "B5D6FF", "315783"},
             {"EmptySheet", "FFFFFF", "263B57"},
-            {"EmptyLine", "90BBF9", "6DADF4"},
         };
+        readonly SystemTheme systemTheme=new SystemTheme();
+        Func<Color> readAccent;
+        Accent accent;
         bool? dark;
         Func<bool> readSystemDark=SystemTheme.IsDark;
         bool themeRefreshQueued;
 
         void SetupAppearance(){
+            readAccent=systemTheme.Accent;
             N<RadioButton>(modes[prefs.Appearance]).IsChecked=true;
             N<RadioButton>(languages[prefs.Language]).IsChecked=true;
             for(int i=0;i<modes.Length;i++){
@@ -102,11 +87,11 @@ namespace XClip
         }
 
         void ThemeChanged(){
-            if(themeRefreshQueued || prefs.Appearance!=2)return;
+            if(exiting || themeRefreshQueued || window.Dispatcher.HasShutdownStarted)return;
             themeRefreshQueued=true;
             window.Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(delegate{
                 themeRefreshQueued=false;
-                if(!exiting && prefs.Appearance==2)UpdateTheme();
+                if(!exiting)UpdateTheme();
             }));
         }
         void UpdateTheme(){
@@ -114,8 +99,18 @@ namespace XClip
         }
         static Color ColorOf(string hex){return (Color)ColorConverter.ConvertFromString("#"+hex);}
         void ApplyPalette(bool night){
-            if(dark==night)return;
+            ApplyPalette(night,readAccent());
+        }
+        void ApplyPalette(bool night,Color color){
+            if(dark==night && accent!=null && accent.Source==color)return;
+            bool modeChanged=dark!=night;
             dark=night;
+            accent=new Accent(color,night);
+            accent.Apply(window.Resources);
+            ApplyBrandIcon();
+            ApplyTrayColors();
+            if(rail!=null)rail.InvalidateVisual();
+            if(!modeChanged)return;
             for(int i=0;i<palette.GetLength(0);i++){
                 var b=new SolidColorBrush(ColorOf(palette[i,night?2:1]));
                 b.Freeze();window.Resources[palette[i,0]]=b;
@@ -136,8 +131,6 @@ namespace XClip
             tipStyle.Setters.Add(new Setter(Control.ForegroundProperty,window.Resources["Ink"]));
             tipStyle.Setters.Add(new Setter(Control.PaddingProperty,new Thickness(9,5,9,5)));
             if(Application.Current!=null)Application.Current.Resources[typeof(ToolTip)]=tipStyle;
-            if(rail!=null)rail.InvalidateVisual();
-            ApplyTrayColors();
         }
 
         void ApplyLanguage(){
@@ -175,6 +168,8 @@ namespace XClip
             window.Resources["UiLight"]=Strings.T("明");
             window.Resources["UiDark"]=Strings.T("暗");
             window.Resources["UiSystem"]=Strings.T("跟随系统");
+            window.Resources["UiAccentTip"]=Strings.T("图标和界面颜色随 Windows 强调色变化");
+            window.Resources["UiSystemTip"]=Strings.T("同时跟随 Windows 的应用明暗模式");
             window.Resources["UiDelete"]=Strings.T("删除");
             window.Resources["UiSearch"]=Strings.T("搜索文本和图片中的文字");
             window.Resources["UiClearSearch"]=Strings.T("清空搜索");
@@ -220,7 +215,8 @@ namespace XClip
             var bg=night?Drawing.Color.FromArgb(38,42,51):Drawing.Color.White;
             var fg=night?Drawing.Color.WhiteSmoke:Drawing.Color.FromArgb(29,39,56);
             menu.BackColor=bg;menu.ForeColor=fg;
-            menu.Renderer=new TrayRenderer(new TrayPalette(bg,night));
+            var hover=accent.Tint(night?0x262A33:0xFFFFFF,night?.25:.12);
+            menu.Renderer=new TrayRenderer(new TrayPalette(bg,night,Drawing.Color.FromArgb(hover.R,hover.G,hover.B)));
             foreach(Forms.ToolStripItem item in menu.Items)item.ForeColor=fg;
         }
         // Keep the native tray menu and its keyboard handling. Render its four
@@ -267,10 +263,10 @@ namespace XClip
         }
         sealed class TrayPalette : Forms.ProfessionalColorTable{
             readonly Drawing.Color bg,line,hover;
-            internal TrayPalette(Drawing.Color bg,bool night){
+            internal TrayPalette(Drawing.Color bg,bool night,Drawing.Color hover){
                 this.bg=bg;
                 line=night?Drawing.Color.FromArgb(65,70,83):Drawing.Color.FromArgb(216,223,233);
-                hover=night?Drawing.Color.FromArgb(51,76,109):Drawing.Color.FromArgb(228,240,255);
+                this.hover=hover;
             }
             public override Drawing.Color ToolStripDropDownBackground {get{return bg;}}
             public override Drawing.Color MenuBorder {get{return line;}}

@@ -1,4 +1,4 @@
-# Build and test X Clipboard 1.4.2
+# Build and test X Clipboard 1.4.3
 
 [Project home](../README.md) · [中文](DEVELOPMENT.zh-CN.md) · [User guide](guide.en.md)
 
@@ -24,8 +24,8 @@ The distributed binaries are unsigned. Local builds can have different timestamp
 | --- | --- |
 | `.\build.ps1 -Test` | Tests storage, codecs, old settings, languages, themes, search, OCR, image preview, DPI-aware typography, pinning, cleanup, navigation, scaling and shutdown. It uses a mock clipboard and an isolated installer simulation with an in-memory registry. |
 | `.\build.ps1 -WindowTest` | Exercises an invisible WPF window with synthetic data. Covers resize, cancel, full screen, reopening, categories, search, pinning, restoring the preview window and scrolling a virtualized list. Registers no hotkeys. |
-| `.\build.ps1 -Preview` | Renders Chinese interface screenshots and GIFs for search, image preview and text cards in `bin\preview142`. The optional demo needs a local Simplified Chinese OCR pack. |
-| `.\bin\NavigationPreview.exe --en` | After compiling the preview tool, renders the English version into `bin\preview142-en` using local English OCR. Add `--still` to skip animation or `--pictures-only` to render just the image workflow and Settings. |
+| `.\build.ps1 -Preview` | Renders Chinese interface screenshots and GIFs for theme changes, search, image preview and text cards in `bin\preview143`. The optional demo needs a local Simplified Chinese OCR pack. |
+| `.\bin\NavigationPreview.exe --en` | After compiling the preview tool, renders the English version into `bin\preview143-en` using local English OCR. Add `--still` to skip animation, `--themes-only` for the accent demo or `--pictures-only` to render just the image workflow and Settings. |
 
 The preview uses the actual WPF controls, synthetic samples and a poster drawn by [NavigationPreview.cs](../art/NavigationPreview.cs). The preview build defines `RENDER_PREVIEW` for software rendering. Sample data and animation code are excluded from the app and installer. Generated test data belongs in `bin` and should stay out of commits.
 
@@ -45,5 +45,8 @@ The preview uses the actual WPF controls, synthetic samples and a poster drawn b
 | [ClipRow.cs](../src/ClipRow.cs), [HistoryRail.cs](../src/HistoryRail.cs), [Navigation.cs](../src/Navigation.cs) | On-demand previews, thumbnail resolution, navigator hit testing and scroll synchronization. Browsing alone never pastes. |
 | [WindowSizing.cs](../src/WindowSizing.cs) | Scaling, eight drag regions, monitor limits and full-screen behavior. Normal dimensions are stored separately in `panel.size`. |
 | [Appearance.cs](../src/Appearance.cs), [SystemTheme.cs](../src/SystemTheme.cs), [Strings.cs](../src/Strings.cs) | Palettes, Windows theme notifications and interface strings in four languages. |
+| [Accent.cs](../src/Accent.cs), [ThemeIcon.cs](../src/ThemeIcon.cs) | Derive readable colors and render the original G1 geometry in light and dark glass. UISettings supplies the accent, and Windows notifications trigger a refresh on the WPF dispatcher. |
+| [PanelIcon.cs](../src/PanelIcon.cs), [ShellIcons.cs](../src/ShellIcons.cs) | Replace the live tray and window icons. The installed app maintains a ten-size ICO in the installation folder after checking shortcut ownership. Cache cleanup verifies the file contents. The portable app leaves shell shortcuts alone. |
+| [AccentTests.cs](../tests/AccentTests.cs), [ShortcutTests.cs](../tests/ShortcutTests.cs) | Cover 4,096 accent colors in light and dark, native icon disposal, localized layouts and real shell links in isolated folders. These checks leave the Windows theme unchanged. |
 | [Hotkeys.cs](../src/Hotkeys.cs) | Uses RegisterHotKey by default. The Win + V keyboard hook is enabled only on request and does not store keystroke sequences. |
 | [Setup.cs](../installer/Setup.cs) | Per-user setup, removal, shortcuts, ownership checks and rollback. |

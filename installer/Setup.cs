@@ -4,30 +4,28 @@ using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.ComTypes;
 using System.Security.Cryptography;
-using System.Text;
 using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using Microsoft.Win32;
+using XClip;
 
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly: AssemblyTitle("X剪贴板 安装程序")]
 [assembly: AssemblyProduct("X剪贴板")]
-[assembly: AssemblyVersion("1.4.2.0")]
-[assembly: AssemblyFileVersion("1.4.2.0")]
+[assembly: AssemblyVersion("1.4.3.0")]
+[assembly: AssemblyFileVersion("1.4.3.0")]
 
 namespace XClipSetup
 {
     internal static class Setup
     {
-        const string Name = "X剪贴板";
-        const string RegPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\XClip.682C64B4-3100-4B52-8542-15BD41CD620D";
+        const string Name = ShellIcons.AppName;
+        const string RegPath = ShellIcons.Registration;
         const string Startup = @"Software\Microsoft\Windows\CurrentVersion\Run";
         const string AppMutex = @"Local\XClip.Desktop.1";
         static readonly string Self = Assembly.GetExecutingAssembly().Location;
@@ -65,16 +63,7 @@ namespace XClipSetup
 
         static bool Dark()
         {
-            if (appearance != 2) return appearance == 1;
-            try
-            {
-                using (var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
-                    return key != null && object.Equals(key.GetValue("AppsUseLightTheme"), 0);
-            }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
-            catch (System.Security.SecurityException) { }
-            return false;
+            return SystemTheme.Resolve(appearance, appearance==2 && SystemTheme.IsDark());
         }
 
         [STAThread]
@@ -241,6 +230,12 @@ namespace XClipSetup
                     }
                     changes.Commit();
                 }
+                if (removing) ShellIcons.Clean(Root,null);
+                else
+                {
+                    using(var theme=new SystemTheme())
+                        ShellIcons.Sync(AppFile,menu,desktop ? desk : null,new Accent(theme.Accent(),Dark()),null);
+                }
                 if (menuChange != LinkChange.None)
                     notify((int)menuChange, PathW | Flush, menu, IntPtr.Zero);
                 if (deskChange != LinkChange.None)
@@ -258,7 +253,7 @@ namespace XClipSetup
         static void Register(byte[] payload, byte[] setup)
         {
             var values = new Dictionary<string, object> {
-                { "DisplayName", Name }, { "DisplayVersion", "1.4.2" }, { "InstallLocation", Root },
+                { "DisplayName", Name }, { "DisplayVersion", "1.4.3" }, { "InstallLocation", Root },
                 { "DisplayIcon", "\"" + AppFile + "\",0" },
                 { "UninstallString", "\"" + Uninstaller + "\" --uninstall" },
                 { "NoModify", 1 }, { "NoRepair", 1 },
@@ -371,51 +366,9 @@ namespace XClipSetup
             }
         }
 
-        [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
-        class ShellLink { }
-
-        [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IShellLink
-        {
-            void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int length, IntPtr data, uint flags);
-            void GetIDList(out IntPtr result);
-            void SetIDList(IntPtr value);
-            void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder text, int length);
-            void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string text);
-            void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int length);
-            void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string path);
-            void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder args, int length);
-            void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string args);
-            void GetHotkey(out short key);
-            void SetHotkey(short key);
-            void GetShowCmd(out int command);
-            void SetShowCmd(int command);
-            void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder icon, int length, out int index);
-            void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string path, int index);
-            void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string path, uint reserved);
-            void Resolve(IntPtr window, uint flags);
-            void SetPath([MarshalAs(UnmanagedType.LPWStr)] string path);
-        }
-
         static bool OwnLink(string path)
         {
-            if (!File.Exists(path)) return false;
-            IShellLink link = (IShellLink)new ShellLink();
-            try
-            {
-                CheckPath(path);
-                ((IPersistFile)link).Load(path, 0);
-                var target = new StringBuilder(32768);
-                var desc = new StringBuilder(256);
-                var args = new StringBuilder(2048);
-                link.GetPath(target, target.Capacity, IntPtr.Zero, 4); // SLGP_RAWPATH, no resolution
-                link.GetDescription(desc, desc.Capacity);
-                link.GetArguments(args, args.Capacity);
-                return Same(target.ToString(), AppFile) && desc.ToString() == Name && args.Length == 0;
-            }
-            catch (COMException) { return false; }
-            catch (IOException) { return false; }
-            finally { Marshal.FinalReleaseComObject(link); }
+            return ShellIcons.Owned(path,AppFile);
         }
 
         static LinkChange RemoveLink(Changes changes, string path)
@@ -435,28 +388,18 @@ namespace XClipSetup
             string parent = Path.GetDirectoryName(path);
             Directory.CreateDirectory(parent);
             string staged = Path.Combine(parent, "XClip-" + Guid.NewGuid().ToString("N") + ".lnk");
-            var link = (IShellLink)new ShellLink();
             try
             {
-                link.SetPath(AppFile);
-                link.SetDescription(Name);
-                link.SetWorkingDirectory(Root);
-                link.SetIconLocation(AppFile, 0);
-                ((IPersistFile)link).Save(staged, true);
+                ShellIcons.Create(staged,AppFile);
                 changes.AddFile(staged, path);
                 return LinkChange.Created;
             }
             finally
             {
-                Marshal.FinalReleaseComObject(link);
                 if (File.Exists(staged)) File.Delete(staged);
             }
         }
 
-        [DllImport("user32.dll", EntryPoint = "PrivateExtractIconsW", CharSet = CharSet.Unicode)]
-        static extern uint PrivateExtractIcons(string file, int index, int width, int height,
-            out IntPtr icon, out uint id, uint count, uint flags);
-        [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr icon);
         [DllImport("dwmapi.dll")]
         static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int length);
 
@@ -465,25 +408,73 @@ namespace XClipSetup
             return new SolidColorBrush(Color.FromRgb((byte)(color >> 16), (byte)(color >> 8), (byte)color));
         }
 
+        internal static void Paint(Window dialog, bool removing, Accent scheme)
+        {
+            bool night=scheme.Night;
+            dialog.Background=Brush(night ? 0x191C22 : 0xF5F6F9);
+            dialog.Foreground=Brush(night ? 0xF1F3F9 : 0x20242D);
+            dialog.Resources["Card"]=Brush(night ? 0x262B35 : 0xFFFFFF);
+            dialog.Resources["Border"]=Brush(night ? 0x373D49 : 0xE4E7ED);
+            dialog.Resources["Secondary"]=Brush(night ? 0xC4CDDD : 0x535D70);
+            dialog.Resources["ButtonFill"]=Brush(night ? 0x323845 : 0xE6E9EF);
+            dialog.Resources["Chosen"]=Accent.Brush(night ? scheme.Tint(0x343843,.16) : Colors.White);
+            dialog.Resources["Accent"]=Accent.Brush(scheme.Ink);
+            dialog.Resources["AccentHover"]=Accent.Brush(Accent.Alpha(scheme.Tone,32));
+            dialog.Resources["CheckedFill"]=Accent.Brush(scheme.Toggle);
+            dialog.Resources["Primary"]=removing ? Brush(0xC93344) : Accent.Brush(scheme.Fill);
+            dialog.Resources["ErrorInk"]=Brush(night ? 0xFF9DA6 : 0xB02A3A);
+            try{
+                dialog.Icon=ThemeIcon.Render(scheme,128);
+                ((Image)dialog.FindName("Logo")).Source=dialog.Icon;
+            }catch(Exception){ }
+            if(PresentationSource.FromVisual(dialog)!=null)TitleBar(dialog,night);
+        }
+
+        static void TitleBar(Window dialog, bool dark)
+        {
+            int enabled=dark ? 1 : 0;
+            DwmSetWindowAttribute(new WindowInteropHelper(dialog).Handle,20,ref enabled,sizeof(int));
+        }
+
+        static void FollowTheme(Window dialog,bool removing)
+        {
+            var theme=new SystemTheme();
+            Accent current=null;
+            bool closed=false, queued=false;
+            Action repaint=delegate{
+                queued=false;
+                if(closed)return;
+                Color source=theme.Accent();
+                bool night=Dark();
+                if(current!=null && current.Source==source && current.Night==night)return;
+                current=new Accent(source,night);
+                Paint(dialog,removing,current);
+            };
+            Action refresh=delegate{
+                if(closed || queued || dialog.Dispatcher.HasShutdownStarted)return;
+                queued=true;
+                dialog.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,repaint);
+            };
+            repaint();
+            dialog.SourceInitialized+=delegate{
+                TitleBar(dialog,current.Night);
+                theme.Listen(refresh);
+                HwndSource.FromHwnd(new WindowInteropHelper(dialog).Handle).AddHook(
+                    delegate(IntPtr h,int msg,IntPtr wp,IntPtr lp,ref bool handled){
+                        if(SystemTheme.IsChange(msg))refresh();
+                        return IntPtr.Zero;
+                    });
+                refresh();
+            };
+            dialog.Closed+=delegate{closed=true;theme.Dispose();};
+        }
+
         static Window CreateDialog(bool removing, Action complete)
         {
             var dialog = (Window)XamlReader.Parse(Layout);
             if (Application.Current != null)
                 Application.Current.Resources[typeof(TextBlock)] = dialog.Resources[typeof(TextBlock)];
-            bool dark = Dark();
-            dialog.Background = Brush(dark ? 0x191C22 : 0xF5F6F9);
-            dialog.Foreground = Brush(dark ? 0xF1F3F9 : 0x20242D);
-            dialog.Resources["Card"] = Brush(dark ? 0x262B35 : 0xFFFFFF);
-            dialog.Resources["Border"] = Brush(dark ? 0x373D49 : 0xE4E7ED);
-            dialog.Resources["Secondary"] = Brush(dark ? 0xC4CDDD : 0x535D70);
-            dialog.Resources["ButtonFill"] = Brush(dark ? 0x323845 : 0xE6E9EF);
-            dialog.Resources["Chosen"] = Brush(dark ? 0x43516A : 0xFFFFFF);
-            dialog.Resources["Accent"] = Brush(dark ? 0xB3D3FF : 0x155BCD);
-            dialog.Resources["ErrorInk"] = Brush(dark ? 0xFF9DA6 : 0xB02A3A);
-            if (dark) dialog.SourceInitialized += delegate {
-                int enabled = 1;
-                DwmSetWindowAttribute(new WindowInteropHelper(dialog).Handle, 20, ref enabled, sizeof(int));
-            };
+            FollowTheme(dialog,removing);
             var heading = (TextBlock)dialog.FindName("Heading");
             var hint = (TextBlock)dialog.FindName("Hint");
             var caption = (TextBlock)dialog.FindName("Caption");
@@ -493,21 +484,7 @@ namespace XClipSetup
             var error = (TextBlock)dialog.FindName("ErrorText");
             var errorBox = (ScrollViewer)dialog.FindName("ErrorBox");
             var back = (Button)dialog.FindName("Back");
-            var logo = (Image)dialog.FindName("Logo");
-            IntPtr icon;
-            uint id;
-            if (PrivateExtractIcons(Self, 0, 128, 128, out icon, out id, 1, 0) == 1 && icon != IntPtr.Zero)
-            {
-                try
-                {
-                    dialog.Icon = Imaging.CreateBitmapSourceFromHIcon(icon, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-                    logo.Source = dialog.Icon;
-                }
-                finally { DestroyIcon(icon); }
-            }
-            else logo.Visibility = Visibility.Collapsed;
             path.Text = removing ? UserData : Root;
-            if (removing) action.Background = Brush(0xC93344);
             bool finished = false;
             Action refresh = delegate
             {
@@ -528,7 +505,7 @@ namespace XClipSetup
                     : (removing
                        ? T("将移除程序、快捷方式和安装版的自启项。", "Removes the app, shortcuts and startup entry.",
                            "アプリ、ショートカット、自動起動の設定を削除します。", "앱, 바로 가기 및 시작 프로그램 항목을 제거합니다.")
-                       : "1.4.2   ·   " + T("仅为当前用户安装", "For this user only", "現在のユーザーのみ", "현재 사용자만"));
+                       : "1.4.3   ·   " + T("仅为当前用户安装", "For this user only", "現在のユーザーのみ", "현재 사용자만"));
                 caption.Text = removing
                     ? T("保留历史记录和设置", "History and settings retained", "履歴と設定の保存先", "기록 및 설정 유지")
                     : T("安装位置", "Installation folder", "インストール先", "설치 위치");
@@ -599,7 +576,7 @@ namespace XClipSetup
      <ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/>
     </Border>
     <ControlTemplate.Triggers>
-     <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='Bg' Property='Background' Value='#201982FA'/></Trigger>
+     <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='Bg' Property='Background' Value='{DynamicResource AccentHover}'/></Trigger>
      <Trigger Property='IsChecked' Value='True'>
       <Setter TargetName='Bg' Property='Background' Value='{DynamicResource Chosen}'/>
       <Setter Property='Foreground' Value='{DynamicResource Accent}'/>
@@ -646,14 +623,34 @@ namespace XClipSetup
     <TextBlock x:Name='Path' Margin='0,5,0,0' Foreground='{DynamicResource Secondary}' FontFamily='Segoe UI, Microsoft YaHei UI' TextWrapping='Wrap'/>
    </StackPanel>
   </Border>
-  <CheckBox x:Name='Desktop' Foreground='{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}' Margin='3,16,0,0' VerticalContentAlignment='Center'/>
+  <CheckBox x:Name='Desktop' Foreground='{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}'
+            Margin='3,16,0,0' Cursor='Hand' VerticalContentAlignment='Center'>
+   <CheckBox.Template><ControlTemplate TargetType='CheckBox'>
+    <StackPanel Orientation='Horizontal' Background='Transparent'>
+     <Border Name='Box' Width='15' Height='15' Margin='0,0,4,0' BorderThickness='1' CornerRadius='4'
+             BorderBrush='{DynamicResource Secondary}' Background='{DynamicResource Card}'>
+      <Path Name='Check' Data='M2,6 L5,9 11,3' StrokeThickness='1.8' Stroke='White' Visibility='Hidden'
+            StrokeLineJoin='Round' StrokeStartLineCap='Round' StrokeEndLineCap='Round'/>
+     </Border>
+     <ContentPresenter VerticalAlignment='Center'/>
+    </StackPanel>
+    <ControlTemplate.Triggers>
+     <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='Box' Property='BorderBrush' Value='{DynamicResource Accent}'/></Trigger>
+     <Trigger Property='IsChecked' Value='True'>
+      <Setter TargetName='Box' Property='Background' Value='{DynamicResource CheckedFill}'/>
+      <Setter TargetName='Box' Property='BorderBrush' Value='{DynamicResource CheckedFill}'/>
+      <Setter TargetName='Check' Property='Visibility' Value='Visible'/>
+     </Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></CheckBox.Template>
+  </CheckBox>
   <ScrollViewer x:Name='ErrorBox' Visibility='Collapsed' VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'
                 MaxHeight='72' Margin='0,12,0,0' AutomationProperties.Name='{Binding Text, ElementName=ErrorText}'>
    <TextBlock x:Name='ErrorText' TextWrapping='Wrap' Foreground='{DynamicResource ErrorInk}' AutomationProperties.LiveSetting='Assertive'/>
   </ScrollViewer>
   <StackPanel Orientation='Horizontal' HorizontalAlignment='Right' Margin='0,23,0,0'>
    <Button x:Name='Back' IsCancel='True' Content='取消' Margin='0,0,9,0'/>
-   <Button x:Name='Confirm' Background='#1768EB' Foreground='White' IsDefault='True'/>
+   <Button x:Name='Confirm' Background='{DynamicResource Primary}' Foreground='White' IsDefault='True'/>
   </StackPanel>
  </StackPanel>
 </Window>";

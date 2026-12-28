@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using XClip;
 using XClipSetup;
 
 class SetupViewTests
@@ -24,12 +25,25 @@ class SetupViewTests
                     .Invoke(null,new object[]{removal,new Action(delegate{throw new Exception("Unexpected installation");})});
                 var panel=(FrameworkElement)dialog.Content;
                 for(int lang=0;lang<4;lang++){
+                    var previous=dialog.Icon;
+                    var scheme=new Accent(Accent.Rgb(new[]{0x8C4CDE,0x008358,0xFFC000,0xC84832}[lang]),mode==1);
+                    var option=(CheckBox)dialog.FindName("Desktop");
+                    option.IsChecked=!removal;
+                    Setup.Paint(dialog,removal,scheme);
                     ((RadioButton)dialog.FindName("Lang"+lang)).IsChecked=true;
                     panel.Measure(new Size(424,Double.PositiveInfinity));
                     panel.Arrange(new Rect(0,0,424,panel.DesiredSize.Height));
                     panel.UpdateLayout();
                     TextChecks.Tree(panel,"setup "+lang+" dark="+mode+" removing="+removal);
-                    if(!removal && !((TextBlock)dialog.FindName("Hint")).Text.StartsWith("1.4.2"))
+                    var choice=(RadioButton)dialog.FindName("Lang"+lang);
+                    var primary=(Button)dialog.FindName("Confirm");
+                    if(previous==dialog.Icon || ((Image)dialog.FindName("Logo")).Source!=dialog.Icon ||
+                       ((SolidColorBrush)choice.Foreground).Color!=scheme.Ink ||
+                       ((SolidColorBrush)primary.Background).Color!=(removal?Accent.Rgb(0xC93344):scheme.Fill))
+                        throw new Exception("Themed installer icon, language or action did not update");
+                    if(!removal && ((SolidColorBrush)((Border)option.Template.FindName("Box",option)).Background).Color!=scheme.Toggle)
+                        throw new Exception("Themed checkbox missing");
+                    if(!removal && !((TextBlock)dialog.FindName("Hint")).Text.StartsWith("1.4.3"))
                         throw new Exception("Installer version missing");
                     if(!removal && dialog.Title!=titles[lang])throw new Exception("Incorrect title");
                     var errorBox=(ScrollViewer)dialog.FindName("ErrorBox");
@@ -55,11 +69,16 @@ class SetupViewTests
                         var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
                         using(var file=File.Create(@"bin\setup-ja.png"))png.Save(file);
                     }
+                    if(!removal && lang==0){
+                        var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
+                        using(var file=File.Create(@"bin\setup-zh-"+mode+".png"))png.Save(file);
+                    }
                 }
                 dialog.Close();
             }
         }
         app.Shutdown();
         Console.WriteLine("PASS installer and uninstaller layouts across all four languages in light and dark modes");
+        Console.WriteLine("PASS live accent repaints setup icons, checkbox and controls, keeping uninstall red");
     }
 }

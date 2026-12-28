@@ -94,7 +94,8 @@ namespace XClip {
       }
       N<RadioButton>("Dark").IsChecked=true;
       Message(IntPtr.Zero,0x001A,IntPtr.Zero,IntPtr.Zero,ref handled);
-      Assert(dark==true && !themeRefreshQueued,"fixed mode ignores OS change");
+      await Wait(()=>!themeRefreshQueued);
+      Assert(dark==true,"fixed mode preserves brightness across OS changes");
       await Paint("settings-"+i);
       Config(false);
       await Paint("history-"+i);

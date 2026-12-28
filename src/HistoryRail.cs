@@ -251,6 +251,7 @@ namespace XClip
         protected override void OnRender(DrawingContext dc){
             dc.DrawRectangle(Brushes.Transparent,null,new Rect(RenderSize));
             var ink=TryFindResource("Ink") as Brush ?? Brushes.DimGray;
+            var accent=TryFindResource("Accent") as Brush ?? ink;
             int n=VisibleCount;
             if(n<1)return;
             double strength=(double)GetValue(EmphasisProperty), wave=(double)GetValue(WaveProperty);
@@ -265,7 +266,7 @@ namespace XClip
                 double thickness=2+.45*lift;
                 double y=CenterY(first+i);
                 dc.PushOpacity(Math.Min(1,opacity));
-                dc.DrawRoundedRectangle(ink,null,new Rect(8,y-thickness*.5,w,thickness),.8,.8);
+                dc.DrawRoundedRectangle(lift>.5 || on>.5 ? accent : ink,null,new Rect(8,y-thickness*.5,w,thickness),.8,.8);
                 dc.Pop();
             }
         }

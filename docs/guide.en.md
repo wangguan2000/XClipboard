@@ -1,8 +1,8 @@
-# X Clipboard 1.4.2 user guide
+# X Clipboard 1.4.3 user guide
 
 [Project home](../README.md) · [中文](guide.zh-CN.md) · [Repository](https://github.com/wangguan2000/XClipboard)
 
-## Upgrading from versions 1.0 through 1.4.1
+## Upgrading from versions 1.0 through 1.4.2
 
 Right-click the old tray icon and choose **Quit**. Run the new installer over the previous version, or replace the portable EXE. Your saved history, hotkeys, theme, language and window size stay with your Windows account. If you move the EXE, turn off **Start at sign-in** before moving it and turn it back on from the new location.
 
@@ -11,7 +11,7 @@ Right-click the old tray icon and choose **Quit**. Run the new installer over th
 - **Portable** — Save `XClipboard-Portable.exe` to a permanent local folder and double-click it. The EXE runs directly. History stays in your Windows profile.
 - **Installer** — Open `XClipboard-Setup.exe`. Review the location and choose whether to add a desktop shortcut. It installs in `%LOCALAPPDATA%\Programs\XClip` for the current user without administrator privileges.
 
-**Missing desktop icon?** Press Win + D, click an empty area of the desktop and press F5. If the icon is still missing, quit X Clipboard from the tray, run the updated v1.4.2 installer, select **Create a desktop shortcut** and click **Install**. The installer creates a missing shortcut or refreshes the existing icon. Your history and settings stay in place. If the icon is already visible, you can skip reinstalling.
+**Missing desktop icon?** Press Win + D, click an empty area of the desktop and press F5. If the icon is still missing, quit X Clipboard from the tray, run the v1.4.3 installer, select **Create a desktop shortcut** and click **Install**. The installer creates a missing shortcut or refreshes the existing icon. Your history and settings stay in place. If the icon is already visible, you can skip reinstalling.
 
 Both builds share the same settings and history. Only one instance runs in a sign-in session. Quit from the tray before switching builds. On first launch, open the gear menu and select **English** in the row labeled **语言**. The installer has its own language switch.
 
@@ -39,7 +39,7 @@ The app uses grayscale text smoothing throughout the panel, search field, contex
 
 Text cards and search results share a default type size of 16 device-independent pixels and a line height of 24. Text adjusts to the panel size and display scale. Press Ctrl + Plus to enlarge the panel or Ctrl + 0 to restore its default size.
 
-Right-click an image card to pin, unpin or delete it. Words inside images remain searchable locally. Copying an image puts the original picture on the clipboard. Version 1.4.2 can reuse image indexes from 1.4.0 and 1.4.1.
+Right-click an image card to pin, unpin or delete it. Words inside images remain searchable locally. Copying an image puts the original picture on the clipboard. Version 1.4.3 can reuse image indexes from 1.4.0 through 1.4.2.
 
 ## 3. Pin items and protect them during cleanup
 
@@ -65,7 +65,10 @@ For long lists, the rail shows a continuous range of items. Scroll over it, hold
 
 ## 6. Appearance, language and shortcuts
 
-- In **Settings → Appearance**, choose Light, Dark or System. System follows the Windows app color mode.
+- Change the accent under **Windows Settings → Personalization → Colors**. The dot next to **Appearance** shows the exact Windows color. Icons, tabs, pins, switches and search highlights adapt to it. Text and buttons adjust for contrast. Delete stays red.
+- Choose **System** in X Clipboard to follow the Windows app light or dark mode. Select **Light** or **Dark** to keep the brightness fixed. The accent still updates, even when the app is hidden in the tray.
+- The installed edition refreshes the desktop and Start menu shortcuts created by the installer. It leaves manually chosen icons alone and keeps deleted shortcuts deleted. If the app was closed, it updates the icons on its next launch. Click the desktop and press F5 if Explorer still shows an old icon.
+- Both EXE files keep the original blue icon. The portable edition only updates its running interface and icons.
 - Choose 中文, English, 日本語 or 한국어 under **Language**. The change applies immediately and leaves your copied content intact.
 - While running, X Clipboard records supported plain text, emoji, screenshots, PNGs and bitmaps. Two separate copies of the same content create two entries. Restoring an item from X Clipboard does not create a duplicate. History has no automatic expiry.
 - In **Show panel**, set a shortcut using Ctrl or Alt with a letter, digit, Space or F1–F11. Shift is optional. Ctrl + C, Ctrl + X and Ctrl + V stay available to Windows.

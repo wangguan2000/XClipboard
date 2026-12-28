@@ -11,6 +11,36 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 namespace XClip {
  internal sealed partial class Panel {
+  [System.Runtime.InteropServices.DllImport("user32.dll",EntryPoint="SendMessageW")]
+  static extern IntPtr SendFixtureMessage(IntPtr handle,int message,IntPtr wParam,IntPtr lParam);
+  async Task CheckThemeMessages(){
+    var src=HwndSource.FromHwnd(hwnd);
+    var oldAccent=readAccent;
+    var oldMode=readSystemDark;
+    bool night=false;
+    Color color=Accent.Rgb(0x0078D4);
+    src.AddHook(Message);
+    try{
+        readAccent=()=>color;
+        readSystemDark=()=>night;
+        UpdateTheme();
+        var originalLogo=window.Icon;
+        color=Accent.Rgb(0x8C4CDE);
+        // Deliver only to this fixture. Do not broadcast or change Windows settings.
+        SendFixtureMessage(hwnd,0x0320,IntPtr.Zero,IntPtr.Zero);
+        await Within(()=>accent.Source==color && window.Icon!=originalLogo,"native color message while hidden");
+        var selection=feed.SelectedItem;
+        night=true;
+        SendFixtureMessage(hwnd,0x031A,IntPtr.Zero,IntPtr.Zero);
+        await Within(()=>dark==true && accent.Source==color,"native app-mode message");
+        Verify(feed.SelectedItem==selection && !window.IsVisible && bridge==null,"theme messages preserve hidden state and avoid capture");
+    }finally{
+        src.RemoveHook(Message);
+        readAccent=oldAccent;
+        readSystemDark=oldMode;
+        UpdateTheme();
+    }
+  }
   static void Verify(bool b,string s){if(!b)throw new Exception(s);Console.WriteLine("OK "+s);}
   [STAThread]static int Main(){
     int result=1;
@@ -170,6 +200,7 @@ namespace XClip {
   async Task WindowTests(){
     window.Topmost=false;window.Opacity=0;window.ShowActivated=false;window.IsHitTestVisible=false;window.Left=-20000;window.Top=-20000;
     hwnd=new WindowInteropHelper(window).EnsureHandle();
+    await CheckThemeMessages();
     Load();await Within(()=>loaded,"load");
     string msg="X剪贴板 test 😆\r\n第二行";
     Captured(false,Encoding.UTF8.GetBytes(msg));

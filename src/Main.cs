@@ -21,8 +21,8 @@ using Forms=System.Windows.Forms;
 [assembly: AssemblyTitle("X剪贴板")]
 [assembly: AssemblyProduct("X剪贴板")]
 [assembly: AssemblyDescription("本地剪贴板历史")]
-[assembly: AssemblyVersion("1.4.2.0")]
-[assembly: AssemblyFileVersion("1.4.2.0")]
+[assembly: AssemblyVersion("1.4.3.0")]
+[assembly: AssemblyFileVersion("1.4.3.0")]
 namespace XClip
 {
     internal static class Program
@@ -63,7 +63,7 @@ namespace XClip
         readonly Options prefs;
         readonly ListBox feed;
         readonly DispatcherTimer toastTimer;
-        readonly System.Drawing.Icon icon;
+        System.Drawing.Icon icon;
         readonly HashSet<ClipRow> live = new HashSet<ClipRow>();
         readonly List<ClipRow> rows = new List<ClipRow>();
         ObservableCollection<ClipRow> filtered = new ObservableCollection<ClipRow>();
@@ -83,9 +83,6 @@ namespace XClip
         void Click(string name,Action handler){N<Button>(name).Click+=delegate{handler();};}
         void Set(string name,string value){N<TextBlock>(name).Text=value;}
 
-        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint="PrivateExtractIconsW", CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
-        static extern uint PrivateExtractIcons(string file,int index,int width,int height,out IntPtr h,out uint id,uint count,uint flags);
-        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
         internal Panel(string home)
         {
             store = new HistoryStore(Path.Combine(home,"History"));
@@ -97,14 +94,6 @@ namespace XClip
             // Make the same implicit style available at application scope.
             if(Application.Current!=null)
                 Application.Current.Resources[typeof(TextBlock)]=window.Resources[typeof(TextBlock)];
-            icon=System.Drawing.Icon.ExtractAssociatedIcon(Options.Executable);
-            if(icon!=null){
-                IntPtr h;uint id;
-                bool large=PrivateExtractIcons(Options.Executable,0,128,128,out h,out id,1,0)==1 && h!=IntPtr.Zero;
-                try{window.Icon=Imaging.CreateBitmapSourceFromHIcon(large?h:icon.Handle,Int32Rect.Empty,System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());}
-                finally{ if(large)DestroyIcon(h); }
-                N<Image>("Logo").Source=window.Icon;
-            }
             toastTimer=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(2700)};
             toastTimer.Tick+=delegate {Dismiss();};
             feed=N<ListBox>("Feed");
@@ -169,6 +158,9 @@ namespace XClip
         {
             hwnd=new WindowInteropHelper(window).EnsureHandle();
             HwndSource.FromHwnd(hwnd).AddHook(Message);
+            systemTheme.Listen(ThemeChanged);
+            UpdateTheme();
+            StartIconRefresh();
             SetupTray();
             bridge=new ClipboardBridge(hwnd,Captured,Notify);
             hotkeys=new Hotkeys(hwnd);
@@ -180,7 +172,7 @@ namespace XClip
             Load();
             if(!silent) Open(true,false);
         }
-        void SetupTray()
+        void SetupTray(bool visible=true)
         {
             tray=new Forms.NotifyIcon{Icon=icon??System.Drawing.SystemIcons.Application,Text="X剪贴板"};
             menu=new Forms.ContextMenuStrip {ShowImageMargin=false};
@@ -195,7 +187,7 @@ namespace XClip
             };
             ApplyTrayColors();
             UpdateTray();
-            tray.Visible=true;
+            tray.Visible=visible;
         }
         void TogglePause(){
             paused=!paused;
@@ -226,7 +218,7 @@ namespace XClip
             ClosePicture();
             CancelImageClick();
             CloseRowMenu();
-            if(prefs.Appearance==2)UpdateTheme();
+            UpdateTheme();
             if(!window.IsActive) target=Desktop.Target(out targetPid);
             if(center || config || !window.IsActive && settings) target=IntPtr.Zero;
             if(!window.IsVisible) {
@@ -332,6 +324,8 @@ namespace XClip
         {
             if(exiting)return;
             exiting=true;
+            systemTheme.Dispose();
+            StopIconRefresh();
             CancelImageClick();ClosePicture();
             ReleaseSearch();indexStop.Cancel();ocrQueue.Clear();fastIndex.Close();
             CancelBrowse(true);
@@ -343,6 +337,6 @@ namespace XClip
             if(menu!=null)menu.Dispose();
             try{disk.Wait(Math.Max(350,3400-(int)budget.ElapsedMilliseconds));}catch(AggregateException){}
         }
-        public void Dispose(){End(); if(icon!=null)icon.Dispose();}
+        public void Dispose(){End(); if(icon!=null){icon.Dispose();icon=null;}}
     }
 }
