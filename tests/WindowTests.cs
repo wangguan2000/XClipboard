@@ -125,12 +125,12 @@ namespace XClip {
     ChangeSize(1.12);await Task.Delay(190);
     var larger=Desktop.WindowBounds(hwnd);
     Verify(larger.Width>=before.Width && larger.Height>=before.Height && screen.WorkingArea.Contains(larger),"grow within work area");
-    Verify(Math.Abs(panelZoom.ScaleX-WindowSize.Zoom(frameHost.ActualWidth,frameHost.ActualHeight,false))<.01 && panelZoom.ScaleX==panelZoom.ScaleY,"live uniform zoom after resize");
-    SwitchFullscreen();await Task.Delay(200);
-    Verify(fullscreen && Desktop.WindowBounds(hwnd)==screen.Bounds && N<Grid>("GripLayer").Visibility==Visibility.Collapsed,"fullscreen fills current display");
-    Verify(Math.Abs(panelZoom.ScaleX-WindowSize.Zoom(frameHost.ActualWidth,frameHost.ActualHeight,true))<.01,"fullscreen scales content");
-    SwitchFullscreen();await Task.Delay(185);
-    Verify(!fullscreen && Desktop.WindowBounds(hwnd)==larger,"restore previous rectangle");
+    Verify(Math.Abs(panelZoom.ScaleX-WindowSize.Zoom(frameHost.ActualWidth,frameHost.ActualHeight))<.01 && panelZoom.ScaleX==panelZoom.ScaleY,"live uniform zoom after resize");
+    PressF11();
+    Verify(Desktop.WindowBounds(hwnd)==larger && N<Grid>("GripLayer").Visibility==Visibility.Visible,"F11 keeps the current window size");
+    Config(true);PressF11();
+    Verify(settings && Desktop.WindowBounds(hwnd)==larger,"F11 does not expand settings");
+    Config(false);
     ChangeSize(.12);await Task.Delay(120);
     var small=Desktop.WindowBounds(hwnd);
     Verify(small.Width==Math.Min(screen.WorkingArea.Width,WindowSize.PixelsAt(344,Dpi)) && small.Height==Math.Min(screen.WorkingArea.Height,WindowSize.PixelsAt(450,Dpi)),"minimum size enforced");
@@ -138,10 +138,16 @@ namespace XClip {
     var normal=Desktop.WindowBounds(hwnd);
     Verify(normal.Size==before.Size && normalSize.Width==404 && normalSize.Height==530,"default size restored");
     await CheckPictureWindow();
-    SwitchFullscreen();await Task.Delay(100);Hide();
-    Verify(!fullscreen && !window.IsVisible && normalSize.Width==404,"hiding exits fullscreen without saving full dimensions");
+    Hide();
+    Verify(!window.IsVisible && normalSize.Width==404 && normalSize.Height==530,"hiding preserves default dimensions");
     window.Left=-20000;window.Top=-20000;window.Show();window.UpdateLayout();
     await Task.Delay(150);
+  }
+  void PressF11(){
+    var key=new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+        HwndSource.FromHwnd(hwnd),Environment.TickCount,System.Windows.Input.Key.F11);
+    key.RoutedEvent=System.Windows.Input.Keyboard.PreviewKeyDownEvent;
+    window.RaiseEvent(key);
   }
   async Task CheckPictureWindow(){
     clipboardVersion=()=>100;
@@ -160,18 +166,12 @@ namespace XClip {
     Verify(larger==PreviewBounds(screen.WorkingArea,before,Dpi) && screen.WorkingArea.Contains(larger),"viewer grows to a bounded temporary window");
     ActualPixels();
     Verify(Math.Abs(picture.Scale*Dpi*panelZoom.ScaleX-1)<.00001,"physical pixels in real DPI context");
-    SwitchFullscreen();await Task.Delay(130);
-    Verify(fullscreen && Desktop.WindowBounds(hwnd)==screen.Bounds && viewing==photo,"photo fills current display on F11");
+    PressF11();
+    Verify(Desktop.WindowBounds(hwnd)==larger && viewing==photo,"F11 leaves preview windowed");
     ClosePicture();await Task.Delay(200);
     Verify(acknowledged==null && !copyReset.IsEnabled,"picture close clears success state");
-    Verify(!fullscreen && Desktop.WindowBounds(hwnd)==before && normalSize.Width==w && normalSize.Height==h &&
+    Verify(Desktop.WindowBounds(hwnd)==before && normalSize.Width==w && normalSize.Height==h &&
         original.Source==null && filtered.Count==1 && tab==2 && feed.SelectedItem==photo,"back restores window bounds, selected card and category");
-    SwitchFullscreen();await Task.Delay(130);
-    OpenPicture(photo);await Within(()=>picture!=null,"viewer from full list");
-    SwitchFullscreen();await Task.Delay(130);ClosePicture();await Task.Delay(160);
-    Verify(fullscreen && Desktop.WindowBounds(hwnd)==screen.Bounds,"closing restores previously fullscreen list");
-    SwitchFullscreen();await Task.Delay(130);
-    Verify(!fullscreen && Desktop.WindowBounds(hwnd)==before,"list still has original restore rectangle");
     OpenPicture(photo);await Within(()=>picture!=null,"viewer before resizing");
     var grip=N<Grid>("GripLayer").Children.OfType<Thumb>().Single(t=>(string)t.Tag=="BR");
     grip.RaiseEvent(new DragStartedEventArgs(0,0));ResizeTo(new System.Drawing.Point(dragOrigin.X-90,dragOrigin.Y-76));

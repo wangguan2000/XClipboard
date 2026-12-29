@@ -68,7 +68,7 @@ namespace XClip {
                 if(item!=null)item.Focus();
                 return true;
             }
-            if(key==Key.F11 || (Keyboard.Modifiers&ModifierKeys.Control)!=0 &&
+            if((Keyboard.Modifiers&ModifierKeys.Control)!=0 &&
                (key==Key.OemPlus || key==Key.OemMinus || key==Key.Add || key==Key.Subtract ||
                 key==Key.D0 || key==Key.NumPad0))return false;
             // Native editing shortcuts, Ctrl+A, Delete, space, arrows and IME

@@ -194,7 +194,6 @@ namespace XClip
             window.Resources["UiStarTip"]=Strings.T("在浏览器中打开项目页，点击 Star 收藏");
             window.Resources["UiProjectTip"]=Strings.T("在默认浏览器中打开 GitHub 仓库")+"\n"+ProjectUrl;
             UpdateSearchHelp();
-            UpdateFullButton();
             System.Windows.Automation.AutomationProperties.SetName(rail,Strings.T("记录导航"));
             foreach(var row in live)row.LanguageChanged();
             if(settings)UpdateSize();

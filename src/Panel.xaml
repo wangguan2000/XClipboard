@@ -238,12 +238,6 @@
      </StackPanel>
      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
       <Button Name="Settings" ToolTip="{DynamicResource UiSettings}" Margin="0,0,4,0"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" FontSize="17"/></Button>
-      <Button Name="Fullscreen" Margin="0,0,4,0">
-       <Grid Height="17" Width="17">
-        <Path Name="ExpandIcon" Style="{StaticResource LineIcon}" Height="17" Width="17" Data="M2.2,6 V2.2 H6 M11,2.2 H14.8 V6 M14.8,11 V14.8 H11 M6,14.8 H2.2 V11"/>
-        <Path Name="RestoreIcon" Style="{StaticResource LineIcon}" Height="17" Width="17" Visibility="Collapsed" Data="M1.5,5.8 H5.8 V1.5 M11.2,1.5 V5.8 H15.5 M15.5,11.2 H11.2 V15.5 M5.8,15.5 V11.2 H1.5"/>
-       </Grid>
-      </Button>
       <Button Name="Close" ToolTip="{DynamicResource UiHide}"><Path Style="{StaticResource LineIcon}" Width="16" Height="16" Data="M2.5,2.5 L13.5,13.5 M2.5,13.5 L13.5,2.5"/></Button>
      </StackPanel>
     </Grid>
@@ -446,7 +440,7 @@
       <RowDefinition Height="54"/><RowDefinition Height="*"/><RowDefinition Height="30"/><RowDefinition Height="50"/>
      </Grid.RowDefinitions>
      <Grid Name="PictureHeader" Margin="12,2,12,0" Background="Transparent">
-      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <Button Name="PictureBack" ToolTip="{DynamicResource UiPreviewBack}" AutomationProperties.Name="{DynamicResource UiPreviewBack}">
        <Path Style="{StaticResource LineIcon}" Data="M10,1 L3,8 10,15" StrokeThickness="1.9"/>
       </Button>
@@ -456,12 +450,6 @@
        <Grid IsHitTestVisible="False">
        <Path Style="{StaticResource LineIcon}" Width="18" Height="18" Data="M5.5,11.5 H4 Q2,11.5 2,9.5 V4 Q2,2 4,2 H9.5 Q11.5,2 11.5,4 V5.5 M8,6.5 H14 Q16,6.5 16,8.5 V14 Q16,16 14,16 H8 Q6.5,16 6.5,14 V8.5 Q6.5,6.5 8,6.5 Z"/>
         <Path Style="{StaticResource CopyCheck}"/>
-       </Grid>
-      </Button>
-      <Button Grid.Column="4" Name="PictureFull" Margin="4,0,0,0" ToolTip="{Binding ToolTip, ElementName=Fullscreen}" AutomationProperties.Name="{Binding ToolTip, ElementName=Fullscreen}">
-       <Grid Width="17" Height="17">
-        <Path Style="{StaticResource LineIcon}" Width="17" Height="17" Visibility="{Binding Visibility, ElementName=ExpandIcon}" Data="{Binding Data, ElementName=ExpandIcon}"/>
-        <Path Style="{StaticResource LineIcon}" Width="17" Height="17" Visibility="{Binding Visibility, ElementName=RestoreIcon}" Data="{Binding Data, ElementName=RestoreIcon}"/>
        </Grid>
       </Button>
      </Grid>

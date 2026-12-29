@@ -82,7 +82,7 @@ namespace XClip
             menuBox.Measure(new Size(320,Double.PositiveInfinity));
             var host=(Grid)overlay.Parent;
             double x=Math.Max(6,Math.Min(point.X,host.ActualWidth-menuBox.DesiredSize.Width-7));
-            double edge=x+menuBox.DesiredSize.Width>host.ActualWidth-24 && !fullscreen?23:7;
+            double edge=x+menuBox.DesiredSize.Width>host.ActualWidth-24?23:7;
             double y=Math.Max(6,Math.Min(point.Y,host.ActualHeight-menuBox.DesiredSize.Height-edge));
             menuBox.Margin=new Thickness(x,y,0,0);
             N<Button>("PinOne").Focus();

@@ -30,6 +30,7 @@ namespace XClip
                 lens=(GlassMotion)option.Content;
                 // Never raise Click, which may affect login or keyboard preferences.
                 option.IsChecked=option.IsChecked!=true;
+                if(key=="WinV"){prefs.WinV=option.IsChecked==true;UpdateWinV();}
             }else{
                 lens=(GlassMotion)N<Grid>(host).Children[0];
                 N<RadioButton>(key).IsChecked=true;

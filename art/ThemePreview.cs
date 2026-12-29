@@ -47,7 +47,7 @@ namespace XClip
                 dc.DrawRectangle(new LinearGradientBrush(backdrop,Accent.Rgb(night?0x151922:0xF8FAFE),40),null,new Rect(0,0,816,566));
                 dc.DrawImage(logo,new Rect(49,61,103,103));
                 Label(dc,Strings.T("X剪贴板"),52,179,english?29:31,ink,true);
-                Label(dc,"v1.5.2",english?244:188,193,15,muted,false);
+                Label(dc,"v1.5.3",english?244:188,193,15,muted,false);
                 Label(dc,english?"Follows your Windows theme":"随 Windows 主题自动换色",53,232,english?20:22,ink,true);
                 dc.DrawLine(new Pen(Accent.Brush(Accent.Alpha(accent.Ink,62)),1),new Point(54,291),new Point(343,291));
                 Label(dc,english?"Windows accent color":"Windows 强调色",54,320,16,muted,false);

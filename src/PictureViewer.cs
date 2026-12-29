@@ -22,9 +22,7 @@ namespace XClip {
         Image original;
         PictureViewport picture;
         Point dragFrom;
-        Pixels previousPanel,previousRestore;
-        double previousDpi;
-        bool previousFull;
+        Pixels previousPanel;
 
         void InitializeViewer(){
             pictureStage=N<Canvas>("PictureStage");
@@ -66,7 +64,6 @@ namespace XClip {
             };
             pictureStage.LostMouseCapture+=delegate{DrawPicture();};
             Click("PictureBack",ClosePicture);
-            Click("PictureFull",SwitchFullscreen);
             Click("PictureCopy",delegate{Choose(viewing,true,N<Button>("PictureCopy"));});
             Click("PictureMinus",delegate{ZoomPicture(-120);});
             Click("PicturePlus",delegate{ZoomPicture(120);});
@@ -106,7 +103,6 @@ namespace XClip {
         }
         void ShowPictureFrame(ClipRow row){
             if(besideShell){TakeFocus();window.Activate();}
-            previousFull=fullscreen;previousRestore=restoreRect;previousDpi=restoreDpi;
             previousPanel=hwnd==IntPtr.Zero?Pixels.Empty:Desktop.WindowBounds(hwnd);
             viewing=row;
             N<Border>("Toast").Margin=new Thickness(10,0,10,101);
@@ -117,7 +113,7 @@ namespace XClip {
             Set("PictureDimensions",row.Dimensions);
             N<Button>("PicturePercent").Content="—";
             ResizeContent(frameHost.ActualWidth,frameHost.ActualHeight);
-            if(!previousFull && !previousPanel.IsEmpty){
+            if(!previousPanel.IsEmpty){
                 var screen=Forms.Screen.FromHandle(hwnd).WorkingArea;
                 Desktop.ApplyBounds(hwnd,PreviewBounds(screen,previousPanel,Dpi));
             }
@@ -173,12 +169,9 @@ namespace XClip {
             N<Border>("Toast").Margin=new Thickness(10,0,10,57);
             Show("PictureView",false);
             Show("Header",true);Show("History",true);
-            restoreRect=previousRestore;restoreDpi=previousDpi;
-            if(previousFull!=fullscreen)SetFullChrome(previousFull);
             if(!previousPanel.IsEmpty && hwnd!=IntPtr.Zero){
                 var screen=Forms.Screen.FromRectangle(previousPanel);
-                Desktop.ApplyBounds(hwnd,previousFull?screen.Bounds:
-                    WindowSize.Fit(screen.WorkingArea,previousPanel,Dpi));
+                Desktop.ApplyBounds(hwnd,WindowSize.Fit(screen.WorkingArea,previousPanel,Dpi));
             }
             ResizeContent(frameHost.ActualWidth,frameHost.ActualHeight);
             if(!hiding && !last.Removed && filtered.Contains(last)){
@@ -216,7 +209,6 @@ namespace XClip {
             if(key==Key.Tab || key==Key.Space || key==Key.Enter || key==Key.F4 && Keyboard.Modifiers==ModifierKeys.Alt)return;
             e.Handled=true;
             if(key==Key.Escape || key==Key.Back){if(!e.IsRepeat)ClosePicture();return;}
-            if(key==Key.F11){if(!e.IsRepeat)SwitchFullscreen();return;}
             if(picture==null)return;
             if(key==Key.C && Keyboard.Modifiers==ModifierKeys.Control){if(!e.IsRepeat)Choose(viewing,true,N<Button>("PictureCopy"));return;}
             if(key==Key.OemPlus || key==Key.Add)ZoomPicture(120);

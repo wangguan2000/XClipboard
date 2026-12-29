@@ -1,6 +1,10 @@
-# X Clipboard 1.5.2 user guide
+# X Clipboard 1.5.3 user guide
 
 [Project home](../README.md) · [中文](guide.zh-CN.md) · [Repository](https://github.com/wangguan2000/XClipboard)
+
+## Window and image preview changes in v1.5.3
+
+The clipboard panel, Settings and image viewer no longer have a full-screen button. F11 and double-clicking the title bar no longer switch to full screen. Drag an edge or corner to resize the window, or press **Ctrl + 0** to restore the default size. In the image viewer, the wheel still zooms and a double-click switches between fit and actual size.
 
 ## Using Start and Windows Search in v1.5.2
 
@@ -26,7 +30,7 @@ The highlight slides between categories, appearance options and languages, inclu
 
 Controls follow **Windows Settings → Accessibility → Visual effects → Animation effects**. Turn this off for instant switching. The app draws these effects locally without downloading components.
 
-## Upgrading from versions 1.0 through 1.5.1
+## Upgrading from versions 1.0 through 1.5.2
 
 Right-click the old tray icon and choose **Quit**. Run the new installer over the previous version, or replace the portable EXE. Your saved history, hotkeys, theme, language and window size stay with your Windows account. If you move the EXE, turn off **Start at sign-in** before moving it and turn it back on from the new location.
 
@@ -35,7 +39,7 @@ Right-click the old tray icon and choose **Quit**. Run the new installer over th
 - **Portable** — Save `XClipboard-Portable.exe` to a permanent local folder and double-click it. The EXE runs directly. History stays in your Windows profile.
 - **Installer** — Open `XClipboard-Setup.exe`. Review the location and choose whether to add a desktop shortcut. It installs in `%LOCALAPPDATA%\Programs\XClip` for the current user without administrator privileges.
 
-**Missing desktop icon?** Press Win + D, click an empty area of the desktop and press F5. If the icon is still missing, quit X Clipboard from the tray, run the v1.5.2 installer, select **Create a desktop shortcut** and click **Install**. The installer creates a missing shortcut or refreshes the existing icon. Your history and settings stay in place. If the icon is already visible, you can skip reinstalling.
+**Missing desktop icon?** Press Win + D, click an empty area of the desktop and press F5. If the icon is still missing, quit X Clipboard from the tray, run the v1.5.3 installer, select **Create a desktop shortcut** and click **Install**. The installer creates a missing shortcut or refreshes the existing icon. Your history and settings stay in place. If the icon is already visible, you can skip reinstalling.
 
 Both builds share the same settings and history. Only one instance runs in a sign-in session. Quit from the tray before switching builds. On first launch, open the gear menu and select **English** in the row labeled **语言**. The installer has its own language switch.
 
@@ -54,7 +58,7 @@ Press **Ctrl + Alt + V** to open the panel. Press **Ctrl + F** to focus the fiel
 Double-click an image card to open the original. Opening a preview leaves the system clipboard alone. Press Esc or click the back arrow to return to the same category and results. During cleanup, clicking a card only changes the selection.
 
 - Point at a detail and roll the mouse wheel to zoom. Drag with the left button or use the arrow keys to pan.
-- Use + and − to zoom around the center. Press 1 or click the percentage for actual pixels. Press 0 to fit the image to the window. Double-click inside the preview to switch between fit and actual size. Press F11 to toggle full screen.
+- Use + and − to zoom around the center. Press 1 or click the percentage for actual pixels. Press 0 to fit the image to the window. Double-click inside the preview to switch between fit and actual size.
 - A single click on an image card waits for the Windows double-click interval before copying or pasting. Click the copy icon on the card or in the viewer to copy the original immediately. Ctrl + C also copies the original in the viewer.
 
 ### Text display and image search
@@ -63,7 +67,7 @@ The app uses grayscale text smoothing throughout the panel, search field, contex
 
 Text cards and search results share a default type size of 16 device-independent pixels and a line height of 24. Text adjusts to the panel size and display scale. Press Ctrl + Plus to enlarge the panel or Ctrl + 0 to restore its default size.
 
-Right-click an image card to pin, unpin or delete it. Words inside images remain searchable locally. Copying an image puts the original picture on the clipboard. Version 1.5.2 can reuse image indexes from 1.4.0 through 1.5.1.
+Right-click an image card to pin, unpin or delete it. Words inside images remain searchable locally. Copying an image puts the original picture on the clipboard. Version 1.5.3 can reuse image indexes from 1.4.0 through 1.5.2.
 
 ## 3. Pin items and protect them during cleanup
 
@@ -77,7 +81,7 @@ Drag an edge or corner to resize. Drag an empty part of the title bar to move th
 
 The initial size is 404 × 530 and the minimum is 344 × 450 in Windows logical units, including the frame. At 150% scaling these correspond to 606 × 795 and 516 × 675 pixels. The panel fits smaller work areas when necessary.
 
-**Ctrl + Plus / Minus** adjusts the scale. **Ctrl + 0** restores the default size. The panel remembers its last windowed dimensions. Double-click the title bar, use the full-screen button or press **F11** to toggle full screen. **Esc** also restores the window. A hidden panel reopens in windowed mode.
+**Ctrl + Plus / Minus** adjusts the scale. **Ctrl + 0** restores the default size. The panel remembers its last size.
 
 ## 5. Browse with the left-hand marks
 

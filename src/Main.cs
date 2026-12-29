@@ -21,8 +21,8 @@ using Forms=System.Windows.Forms;
 [assembly: AssemblyTitle("X剪贴板")]
 [assembly: AssemblyProduct("X剪贴板")]
 [assembly: AssemblyDescription("本地剪贴板历史")]
-[assembly: AssemblyVersion("1.5.2.0")]
-[assembly: AssemblyFileVersion("1.5.2.0")]
+[assembly: AssemblyVersion("1.5.3.0")]
+[assembly: AssemblyFileVersion("1.5.3.0")]
 namespace XClip
 {
     internal static class Program
@@ -227,7 +227,6 @@ namespace XClip
             if(!shell && !window.IsActive && settings)target=IntPtr.Zero;
             if(!window.IsVisible || shell) {
                 epoch++;
-                if(shell && fullscreen)LeaveFullscreen();
                 besideShell=shell && PositionPanel(pointer,Desktop.WindowBounds(target));
                 if(!besideShell)PositionPanel(pointer);
                 if(!window.IsVisible){
@@ -281,7 +280,6 @@ namespace XClip
             Dismiss();
             if(recording) StopRecording();
             window.Hide();
-            if(fullscreen)LeaveFullscreen();
             if(confirming)Confirm(false);
             if(cleaning)Clean(false);
             if(settings)Config(false);

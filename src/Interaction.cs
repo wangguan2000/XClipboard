@@ -334,7 +334,6 @@ namespace XClip
             if(key==Key.Escape){
                 e.Handled=true;
                 if(confirming)Confirm(false);
-                else if(fullscreen){CancelBrowse(false);LeaveFullscreen();}
                 else if(previewRow!=null)CancelBrowse(false);
                 else if(cleaning)Clean(false);
                 else if(settings)Config(false);

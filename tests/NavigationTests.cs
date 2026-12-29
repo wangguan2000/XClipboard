@@ -62,8 +62,8 @@ namespace XClip {
     Check(normal.Save(1,10) && new WindowSize(dir).Width==344 && new WindowSize(dir).Height==450,"persistent minimum");
     File.WriteAllBytes(Path.Combine(dir,"panel.size"),new byte[9]);
     Check(new WindowSize(dir).Width==404,"ignore invalid size");
-    Check(Nearly(WindowSize.Zoom(404,530,false),1) && Nearly(WindowSize.Zoom(776,1028,false),2)
-       && Nearly(WindowSize.Zoom(1920,1080,true),1080.0/498),"uniform scaling and fullscreen");
+    Check(Nearly(WindowSize.Zoom(404,530),1) && Nearly(WindowSize.Zoom(776,1028),2)
+       && Nearly(WindowSize.Zoom(1920,1080),1048.0/498),"uniform scaling with frame");
     var area=new Pixels(-1920,60,1920,1060);
     foreach(double dpi in new[]{1,1.25,1.5,2,2.5}){
       int width=WindowSize.PixelsAt(404,dpi),height=WindowSize.PixelsAt(530,dpi);
@@ -170,7 +170,7 @@ namespace XClip {
     var encoder=new PngBitmapEncoder();
     encoder.Frames.Add(BitmapFrame.Create(img));
     using(var f=File.Create("bin/nav-"+name+".png"))encoder.Save(f);
-    Check(Nearly(panelZoom.ScaleX,panelZoom.ScaleY) && Nearly(panelZoom.ScaleX,WindowSize.Zoom(w,h,fullscreen))
+    Check(Nearly(panelZoom.ScaleX,panelZoom.ScaleY) && Nearly(panelZoom.ScaleX,WindowSize.Zoom(w,h))
       && contentArea.ActualWidth>=369 && contentArea.ActualHeight>=495,"proportional layout "+name);
   }
   ListBoxItem At(int i){return feed.ItemContainerGenerator.ContainerFromIndex(i) as ListBoxItem;}
@@ -266,9 +266,9 @@ namespace XClip {
     rail.Inspect(4,true);await PumpPanel(450);
     await PaintPanel("dark",660,875);
     CancelBrowse(true);
-    SetFullChrome(true);await PaintPanel("full",1366,768);
-    Check(N<Grid>("GripLayer").Visibility==Visibility.Collapsed && surface.Margin.Left==0 && N<UIElement>("RestoreIcon").Visibility==Visibility.Visible,"fullscreen chrome");
-    SetFullChrome(false);
+    await PaintPanel("large",1366,768);
+    Check(N<Grid>("GripLayer").Visibility==Visibility.Visible && surface.Margin.Left==15 &&
+        window.FindName("Fullscreen")==null && window.FindName("PictureFull")==null,"large panel retains frame and has no full-screen buttons");
     Config(true);await PaintPanel("settings",344,450);
     Check(previewRow==null && rail.Current<0,"settings leaves no animation");
     Config(false);

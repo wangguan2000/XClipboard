@@ -108,6 +108,7 @@ namespace XClip {
         if(animated){
             PictureFrame(122);MoveDemo(At("Settings"),11);TapDemo();
         }
+        prefs.WinV=true;
         Config(true);
         N<RadioButton>("Dark").IsChecked=true;
         await Task.Delay(140);LayoutView();
@@ -123,7 +124,7 @@ namespace XClip {
             dc.DrawRectangle(Grad("E4EEFD","EFF0F7",30),null,new Rect(0,0,width,height));
             dc.DrawImage(ThemeIcon.Render(new Accent(accent.Source,false),96),new Rect(38,23,36,36));
             Label(dc,Strings.T("X剪贴板"),85,21,25,"1B2D49",true);
-            Label(dc,"1.5.2",english?254:204,30,15,"4D6686",false);
+            Label(dc,"1.5.3",english?254:204,30,15,"4D6686",false);
             Label(dc,english?"Windows 11  /  Local search":"Windows 11  /  本地离线搜索",1284,31,16,"506685",false);
             Label(dc,english?"Double-click to preview, scroll to zoom":"双击图片放大查看，滚轮缩放",40,85,18,"304B6E",true);
             Label(dc,english?"Grayscale text smoothing":"全界面灰度平滑",738,85,18,"304B6E",true);

@@ -1,4 +1,4 @@
-# Build and test X Clipboard 1.5.2
+# Build and test X Clipboard 1.5.3
 
 The app and installer run as the invoking user. Only **Admin help** requests approval for a separate instance. The helper branches before the mutex and data store. It checks the parent image, account and session and exits with its parent. Only ready, press and stop events cross the boundary. The original process handles paste.
 
@@ -26,11 +26,11 @@ The distributed binaries are unsigned. Local builds can have different timestamp
 
 | Command | What it does |
 | --- | --- |
-| `.\build.ps1 -GlassPreview` | Renders the glass controls in `bin\preview151\glass.gif` with synthetic samples and local Chinese OCR. Run `.\bin\NavigationPreview.exe --en --glass-only` for the English demo. |
+| `.\build.ps1 -GlassPreview` | Renders the glass controls in `bin\preview153\glass.gif` with synthetic samples and local Chinese OCR. Run `.\bin\NavigationPreview.exe --en --glass-only` for the English demo. |
 | `.\build.ps1 -Test` | Tests storage, codecs, old settings, languages, themes, search, OCR, image preview, DPI-aware typography, pinning, cleanup, navigation, scaling and shutdown. It uses a mock clipboard and an isolated installer simulation with an in-memory registry. |
-| `.\build.ps1 -WindowTest` | Exercises an invisible WPF window with synthetic data. Covers resize, cancel, full screen, reopening, categories, search, pinning, restoring the preview window and scrolling a virtualized list. Registers no hotkeys. |
-| `.\build.ps1 -Preview` | Renders Chinese interface screenshots and GIFs for theme changes, search, image preview and text cards in `bin\preview151`. The optional demo needs a local Simplified Chinese OCR pack. |
-| `.\bin\NavigationPreview.exe --en` | After compiling the preview tool, renders the English version into `bin\preview151-en` using local English OCR. Add `--still` to skip animation, `--themes-only` for the accent demo or `--pictures-only` to render just the image workflow and Settings. |
+| `.\build.ps1 -WindowTest` | Exercises an invisible WPF window with synthetic data. Covers resize, cancel, F11 without resizing, reopening, categories, search, pinning, restoring the preview window and scrolling a virtualized list. Registers no hotkeys. |
+| `.\build.ps1 -Preview` | Renders Chinese interface screenshots and GIFs for theme changes, search, image preview and text cards in `bin\preview153`. The optional demo needs a local Simplified Chinese OCR pack. |
+| `.\bin\NavigationPreview.exe --en` | After compiling the preview tool, renders the English version into `bin\preview153-en` using local English OCR. Add `--still` to skip animation, `--themes-only` for the accent demo or `--pictures-only` to render just the image workflow and Settings. |
 
 The preview uses the actual WPF controls, synthetic samples and a poster drawn by [NavigationPreview.cs](../art/NavigationPreview.cs). The preview build defines `RENDER_PREVIEW` for software rendering. Sample data and animation code are excluded from the app and installer. Generated test data belongs in `bin` and should stay out of commits.
 
@@ -48,7 +48,7 @@ The preview uses the actual WPF controls, synthetic samples and a poster drawn b
 | [OcrLayout.cs](../src/OcrLayout.cs) | Groups readings by image coordinates to preserve the main lines and alternative search terms. |
 | [TypographyTests.cs](../tests/TypographyTests.cs), [TextChecks.cs](../tests/TextChecks.cs) | Check WPF text, template-generated labels, highlighted matches, tooltips and the tray menu across two themes, four languages, four window sizes and five display scales. The app uses `Ideal` formatting, `Grayscale` rendering and `Fixed` hinting. WPF draws tray labels at the target DPI while Windows Forms handles input. |
 | [ClipRow.cs](../src/ClipRow.cs), [HistoryRail.cs](../src/HistoryRail.cs), [Navigation.cs](../src/Navigation.cs) | On-demand previews, thumbnail resolution, navigator hit testing and scroll synchronization. Browsing alone never pastes. |
-| [WindowSizing.cs](../src/WindowSizing.cs) | Scaling, eight drag regions, monitor limits and full-screen behavior. Normal dimensions are stored separately in `panel.size`. |
+| [WindowSizing.cs](../src/WindowSizing.cs) | Scaling, eight drag regions, and monitor work area limits. Normal dimensions are stored separately in `panel.size`. |
 | [Appearance.cs](../src/Appearance.cs), [SystemTheme.cs](../src/SystemTheme.cs), [Strings.cs](../src/Strings.cs) | Palettes, Windows theme notifications and interface strings in four languages. |
 | [Accent.cs](../src/Accent.cs), [ThemeIcon.cs](../src/ThemeIcon.cs) | Derive readable colors and render the original G1 geometry in light and dark glass. UISettings supplies the accent, and Windows notifications trigger a refresh on the WPF dispatcher. |
 | [PanelIcon.cs](../src/PanelIcon.cs), [ShellIcons.cs](../src/ShellIcons.cs) | Replace the live tray and window icons. The installed app maintains a ten-size ICO in the installation folder after checking shortcut ownership. Cache cleanup verifies the file contents. The portable app leaves shell shortcuts alone. |

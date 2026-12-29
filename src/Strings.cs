@@ -100,8 +100,6 @@ namespace XClip
             Add("X剪贴板 · 已暂停", "X Clipboard · Paused", "Xクリップボード · 一時停止中", "X 클립보드 · 일시 중지됨");
             Add("已暂停记录", "Capture paused", "記録を一時停止しました", "기록을 일시 중지했습니다");
             Add("已恢复记录", "Capture resumed", "記録を再開しました", "기록을 재개했습니다");
-            Add("全屏 (F11)", "Full screen (F11)", "全画面表示 (F11)", "전체 화면 (F11)");
-            Add("退出全屏 (F11)", "Exit full screen (F11)", "全画面表示を終了 (F11)", "전체 화면 종료 (F11)");
             Add("记录导航", "History navigator", "履歴ナビゲーション", "기록 탐색");
             Add("未能保存窗口大小", "Couldn’t save the window size.", "ウィンドウのサイズを保存できません。", "창 크기를 저장할 수 없습니다.");
             Add("返回", "Back", "戻る", "뒤로");

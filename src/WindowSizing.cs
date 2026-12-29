@@ -13,8 +13,7 @@ using PixelPoint = System.Drawing.Point;
 
 namespace XClip
 {
-    // Only the normal size is persisted, in 96-DPI units. Never save a fullscreen
-    // rectangle or a desktop position that might be invalid on the next monitor.
+    // Store only the panel size in 96-DPI units. Choose the monitor again on each open.
     internal sealed class WindowSize
     {
         internal const int MinWidth=344, MinHeight=450;
@@ -54,8 +53,8 @@ namespace XClip
             }
         }
 
-        internal static double Zoom(double width,double height,bool full){
-            double border=full?0:Frame*2;
+        internal static double Zoom(double width,double height){
+            double border=Frame*2;
             return Math.Max(.05,Math.Min((width-border)/(BaseWidth-Frame*2),
                                          (height-border)/(BaseHeight-Frame*2)));
         }
@@ -95,10 +94,10 @@ namespace XClip
     internal sealed partial class Panel
     {
         WindowSize normalSize;
-        bool fullscreen,draggingSize,screenChangeQueued;
-        Pixels restoreRect,resizeStart,resizeArea;
+        bool draggingSize,screenChangeQueued;
+        Pixels resizeStart,resizeArea;
         PixelPoint dragOrigin;
-        double dragDpi,restoreDpi=1;
+        double dragDpi;
         readonly ScaleTransform panelZoom=new ScaleTransform();
         double cardTextSize;
         string resizeEdge;
@@ -124,16 +123,14 @@ namespace XClip
             MouseButtonEventHandler moveHeader=delegate(object sender,MouseButtonEventArgs e){
                 if(e.ChangedButton!=MouseButton.Left || erasing || confirming)return;
                 e.Handled=true;
-                if(e.ClickCount==2){SwitchFullscreen();return;}
-                if(fullscreen || e.LeftButton!=MouseButtonState.Pressed)return;
+                if(e.ClickCount!=1 || e.LeftButton!=MouseButtonState.Pressed)return;
                 try {
                     window.DragMove();
-                    if(!exiting && window.IsVisible && !fullscreen)StayInBounds();
+                    if(!exiting && window.IsVisible)StayInBounds();
                 }catch(InvalidOperationException){}
             };
             N<Grid>("Header").MouseLeftButtonDown+=moveHeader;
             N<Grid>("PictureHeader").MouseLeftButtonDown+=moveHeader;
-            Click("Fullscreen",SwitchFullscreen);
             foreach(UIElement element in N<Grid>("GripLayer").Children){
                 var grip=element as Thumb;
                 if(grip==null)continue;
@@ -152,7 +149,7 @@ namespace XClip
         }
         void ResizeContent(double w,double h){
             if(w<1 || h<1)return;
-            double z=WindowSize.Zoom(w,h,fullscreen);
+            double z=WindowSize.Zoom(w,h);
             if(viewing!=null)z=Math.Min(z,1);
             if(Math.Abs(panelZoom.ScaleX-z)>.00001){
                 panelZoom.ScaleX=panelZoom.ScaleY=z;
@@ -162,55 +159,13 @@ namespace XClip
                 cardTextSize=size;
                 window.Resources["CardTextSize"]=size;
             }
-            double r=fullscreen?0:Math.Min(32,21*z);
+            double r=Math.Min(32,21*z);
             shadow.CornerRadius=surface.CornerRadius=new CornerRadius(r);
             if(viewing!=null)MeasurePicture();
         }
 
-        void UpdateFullButton(){
-            var button=N<Button>("Fullscreen");
-            string label=Strings.T(fullscreen?"退出全屏 (F11)":"全屏 (F11)");
-            button.ToolTip=label;
-            System.Windows.Automation.AutomationProperties.SetName(button,label);
-            Show("ExpandIcon",!fullscreen);
-            Show("RestoreIcon",fullscreen);
-        }
-        void SetFullChrome(bool value){
-            fullscreen=value;
-            surface.Margin=new Thickness(value?0:15);
-            surface.BorderThickness=new Thickness(value?0:1);
-            Show("WindowShadow",!value);
-            Show("GripLayer",!value);
-            UpdateFullButton();
-            ResizeContent(frameHost.ActualWidth,frameHost.ActualHeight);
-        }
-        void SwitchFullscreen(){
-            if(erasing || confirming || draggingSize || hwnd==IntPtr.Zero || exiting)return;
-            CloseRowMenu();
-            StopRecording();
-            CancelBrowse(false);
-            if(fullscreen){LeaveFullscreen();return;}
-            var screen=Forms.Screen.FromHandle(hwnd);
-            restoreRect=Desktop.WindowBounds(hwnd);
-            if(restoreRect.IsEmpty)return;
-            restoreDpi=Dpi;
-            SetFullChrome(true);
-            if(!Desktop.ApplyBounds(hwnd,screen.Bounds))SetFullChrome(false);
-        }
-        void LeaveFullscreen(){
-            if(!fullscreen)return;
-            var screen=Forms.Screen.FromRectangle(restoreRect);
-            var r=restoreRect;
-            double d=Dpi;
-            if(Math.Abs(d-restoreDpi)>.001){
-                r.Width=WindowSize.PixelsAt(r.Width/restoreDpi,d);
-                r.Height=WindowSize.PixelsAt(r.Height/restoreDpi,d);
-            }
-            SetFullChrome(false);
-            Desktop.ApplyBounds(hwnd,WindowSize.Fit(screen.WorkingArea,r,d));
-        }
         void BeginResize(object sender,DragStartedEventArgs e){
-            if(fullscreen || erasing || confirming || hwnd==IntPtr.Zero)return;
+            if(erasing || confirming || hwnd==IntPtr.Zero)return;
             CloseRowMenu();
             CancelBrowse(false);
             dragDpi=Dpi;
@@ -224,7 +179,7 @@ namespace XClip
             ResizeTo(Forms.Cursor.Position);
         }
         void ResizeTo(PixelPoint p){
-            if(!draggingSize || fullscreen)return;
+            if(!draggingSize)return;
             var next=WindowSize.Stretch(resizeArea,resizeStart,resizeEdge,p.X-dragOrigin.X,p.Y-dragOrigin.Y,dragDpi);
             if(Desktop.WindowBounds(hwnd)!=next)Desktop.ApplyBounds(hwnd,next);
         }
@@ -242,7 +197,7 @@ namespace XClip
                 Notify("未能保存窗口大小");
         }
         bool PositionPanel(PixelPoint pt,Pixels? obstacle=null){
-            if(hwnd==IntPtr.Zero || fullscreen)return false;
+            if(hwnd==IntPtr.Zero)return false;
             var area=Forms.Screen.FromPoint(pt).WorkingArea;
             double d=Dpi;
             int w=WindowSize.PixelsAt(normalSize.Width,d),h=WindowSize.PixelsAt(normalSize.Height,d);
@@ -257,7 +212,7 @@ namespace XClip
             if(hwnd==IntPtr.Zero || draggingSize || !window.IsVisible)return;
             var screen=Forms.Screen.FromHandle(hwnd);
             var current=Desktop.WindowBounds(hwnd);
-            var next=fullscreen?screen.Bounds:WindowSize.Fit(screen.WorkingArea,current,Dpi);
+            var next=WindowSize.Fit(screen.WorkingArea,current,Dpi);
             if(!current.IsEmpty && next!=current)Desktop.ApplyBounds(hwnd,next);
         }
         void ScreenChanged(){
@@ -270,8 +225,6 @@ namespace XClip
         }
         void ChangeSize(double factor){
             if(draggingSize || hwnd==IntPtr.Zero || erasing || confirming)return;
-            if(fullscreen && factor>1)return;
-            if(fullscreen)LeaveFullscreen();
             var area=Forms.Screen.FromHandle(hwnd).WorkingArea;
             var current=Desktop.WindowBounds(hwnd);
             double dpi=Dpi;
@@ -289,7 +242,6 @@ namespace XClip
         bool SizeKey(Key k){
             if(confirming || recording || erasing || draggingSize || menuRow!=null)return false;
             var mods=Keyboard.Modifiers;
-            if(mods==ModifierKeys.None && k==Key.F11){ SwitchFullscreen();return true; }
             if(mods==(ModifierKeys.Control|ModifierKeys.Shift) && k==Key.OemPlus){ChangeSize(1.1);return true;}
             if(mods!=ModifierKeys.Control)return false;
             if(k==Key.OemPlus || k==Key.Add){ChangeSize(1.1);return true;}
