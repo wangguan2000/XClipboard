@@ -17,8 +17,8 @@ using XClip;
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly: AssemblyTitle("X剪贴板 安装程序")]
 [assembly: AssemblyProduct("X剪贴板")]
-[assembly: AssemblyVersion("1.5.1.0")]
-[assembly: AssemblyFileVersion("1.5.1.0")]
+[assembly: AssemblyVersion("1.5.2.0")]
+[assembly: AssemblyFileVersion("1.5.2.0")]
 
 namespace XClipSetup
 {
@@ -253,7 +253,7 @@ namespace XClipSetup
         static void Register(byte[] payload, byte[] setup)
         {
             var values = new Dictionary<string, object> {
-                { "DisplayName", Name }, { "DisplayVersion", "1.5.1" }, { "InstallLocation", Root },
+                { "DisplayName", Name }, { "DisplayVersion", "1.5.2" }, { "InstallLocation", Root },
                 { "DisplayIcon", "\"" + AppFile + "\",0" },
                 { "UninstallString", "\"" + Uninstaller + "\" --uninstall" },
                 { "NoModify", 1 }, { "NoRepair", 1 },
@@ -505,7 +505,7 @@ namespace XClipSetup
                     : (removing
                        ? T("将移除程序、快捷方式和安装版的自启项。", "Removes the app, shortcuts and startup entry.",
                            "アプリ、ショートカット、自動起動の設定を削除します。", "앱, 바로 가기 및 시작 프로그램 항목을 제거합니다.")
-                       : "1.5.1   ·   " + T("仅为当前用户安装", "For this user only", "現在のユーザーのみ", "현재 사용자만"));
+                       : "1.5.2   ·   " + T("仅为当前用户安装", "For this user only", "現在のユーザーのみ", "현재 사용자만"));
                 caption.Text = removing
                     ? T("保留历史记录和设置", "History and settings retained", "履歴と設定の保存先", "기록 및 설정 유지")
                     : T("安装位置", "Installation folder", "インストール先", "설치 위치");

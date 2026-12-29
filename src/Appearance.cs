@@ -156,7 +156,7 @@ namespace XClip
             window.Resources["UiOpenPanel"]=Strings.T("呼出面板");
             window.Resources["UiShortcutTip"]=Strings.T("单击后按下新快捷键");
             window.Resources["UiTakeover"]=Strings.T("接管 Win + V");
-            window.Resources["UiWhileRunning"]=Strings.T("仅在 X剪贴板运行时生效");
+            UpdateWinV();
             window.Resources["UiStartup"]=Strings.T("开机自启");
             window.Resources["UiPaste"]=Strings.T("点击记录时自动粘贴");
             window.Resources["UiSpace"]=Strings.T("历史记录占用");

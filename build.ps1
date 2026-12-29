@@ -19,6 +19,17 @@ try {
     & $csc @flags /target:winexe /out:bin\Setup.exe /resource:bin\XClip.exe,XClip.exe @theme installer\Setup.cs
     if ($LASTEXITCODE -ne 0) {throw 'Installer compilation failed'}
     if ($Test) {
+        # Test the real event protocol between two non-elevated processes. The
+        # fixture has no keyboard hook and never starts a program with runas.
+        $assist=Get-Content -Raw -Encoding UTF8 src\WinVAssist.cs
+        if(!$assist.Contains('Process.Start(info)') -or !$assist.Contains('|| !Elevated)')){throw 'Assist fixture seam changed'}
+        $assist=$assist.Replace('Process.Start(info)','AssistTests.Start(info)').Replace('|| !Elevated)',' )')
+        if($assist.Contains('Process.Start(')){throw 'Unexpected process launcher in test copy'}
+        Set-Content -Path bin\AssistFixture.cs -Value $assist -Encoding UTF8
+        & $csc @flags /out:bin\AssistTests.exe bin\AssistFixture.cs tests\AssistTests.cs
+        if ($LASTEXITCODE -ne 0) {throw 'Assist tests failed to compile'}
+        & .\bin\AssistTests.exe
+        if ($LASTEXITCODE -ne 0) {throw 'Assist tests failed'}
         & $csc @flags /out:bin\ThemeTests.exe src\Platform.cs src\SystemTheme.cs tests\ThemeTests.cs
         if ($LASTEXITCODE -ne 0) {throw 'Theme test compilation failed'}
         & .\bin\ThemeTests.exe

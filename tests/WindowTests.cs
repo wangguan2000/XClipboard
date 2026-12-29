@@ -21,6 +21,10 @@ namespace XClip {
     Color color=Accent.Rgb(0x0078D4);
     src.AddHook(Message);
     try{
+        besideShell=true;
+        Verify(SendFixtureMessage(hwnd,0x21,IntPtr.Zero,IntPtr.Zero)==new IntPtr(3),"shell mode declines mouse activation");
+        Verify(!ShellFocused,"reject missing shell foreground");
+        StopShell();
         readAccent=()=>color;
         readSystemDark=()=>night;
         UpdateTheme();

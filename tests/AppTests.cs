@@ -96,7 +96,14 @@ namespace XClip {
       Message(IntPtr.Zero,0x001A,IntPtr.Zero,IntPtr.Zero,ref handled);
       await Wait(()=>!themeRefreshQueued);
       Assert(dark==true,"fixed mode preserves brightness across OS changes");
+      prefs.WinV=true;verified=false;UpdateWinV();
       await Paint("settings-"+i);
+      Assert(N<TextBlock>("WinVStatus").Text==Strings.T("按 Win + V 测试") &&
+          N<CheckBox>("WinV").IsChecked==true,"unverified shortcut "+i);
+      verified=true;assisted=true;UpdateWinV();Layout();
+      Assert(N<TextBlock>("WinVStatus").Text==Strings.T("已收到 Win + V") &&
+          (string)N<Button>("WinVHelp").Content==Strings.T("停用辅助"),"assisted shortcut "+i);
+      verified=false;assisted=false;prefs.WinV=false;UpdateWinV();
       Config(false);
       await Paint("history-"+i);
       Assert(N<RadioButton>("All").Content.ToString()==expectedTabs[i],"tab locale "+i);
@@ -114,7 +121,9 @@ namespace XClip {
     Config(true);
     N<RadioButton>("Chinese").IsChecked=true;
     N<RadioButton>("SystemMode").IsChecked=true;
+    prefs.WinV=true;UpdateWinV();
     await Paint("settings-system");
+    prefs.WinV=false;UpdateWinV();
     Config(false);
     ShowRowMenu(rows[0],new Point(213,153));
     await Paint("popup-light");

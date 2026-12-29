@@ -35,6 +35,27 @@ namespace XClip {
     app.Run();return result;
   }
   static void GeometryTests(string dir){
+    var path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"SystemApps","test");
+    foreach(string host in new[]{"SearchHost.exe","StartMenuExperienceHost.exe","SearchApp.exe","SearchUI.exe"})
+        Check(ShellSearch.IsHost(Path.Combine(path,host)),"recognize shell "+host);
+    Check(!ShellSearch.IsHost(Path.Combine(dir,"SearchHost.exe")) && !ShellSearch.IsHost(Path.Combine(path,"Other.exe")),"exclude lookalikes");
+    foreach(double d in new[]{1.0,1.25,1.5,2.0}){
+        Func<int,int> px=n=>(int)Math.Round(n*d);
+        var screen=new Pixels(px(-1920),px(70),px(1920),px(1040));
+        var panel=new Pixels(px(-1030),px(390),px(404),px(530));
+        foreach(var obstacle in new[]{
+              new Pixels(px(-1360),px(260),px(800),px(850)),
+              new Pixels(px(-1920),px(250),px(1090),px(865)),
+              new Pixels(px(-1190),px(200),px(1190),px(910)),
+              new Pixels(px(-1920),px(770),px(1920),px(340))}){
+            var side=ShellSearch.Beside(screen,panel,obstacle,d);
+            Check(screen.Contains(side) && !side.IntersectsWith(obstacle) && side.Size==panel.Size,"avoid Start/Search at "+d+" "+obstacle);
+        }
+        var compact=ShellSearch.Beside(screen,panel,new Pixels(px(-1620),px(70),px(1320),px(1040)),d);
+        Check(compact.Width>=px(256) && compact.Width<px(300) && screen.Contains(compact),"temporary narrow layout "+d);
+        Check(ShellSearch.Beside(screen,panel,screen,d).IsEmpty,"no lane requests activation "+d);
+        Check(ShellSearch.Beside(screen,panel,new Pixels(50,50,1000,900),d)==panel,"unaffected second monitor "+d);
+    }
     var normal=new WindowSize(dir);
     Check(normal.Width==404 && normal.Height==530,"original size without settings");
     Check(normal.Save(720,830) && new WindowSize(dir).Height==830,"persistent normal size");

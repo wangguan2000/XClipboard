@@ -220,11 +220,12 @@ namespace XClip
             copying=true;
             int ticket=epoch;
             var dest=target;uint pid=targetPid;
+            bool side=besideShell;
             bool paste=(!copyOnly && prefs.AutoPaste && dest!=IntPtr.Zero);
             uint sequence=Desktop.GetClipboardSequenceNumber();
             try{
                 var data=await Task.Run(()=>store.Read(row.Entry));
-                if(ticket!=epoch || exiting || !window.IsActive || sequence!=Desktop.GetClipboardSequenceNumber()){
+                if(ticket!=epoch || exiting || (side ? !ShellFocused : !window.IsActive) || sequence!=Desktop.GetClipboardSequenceNumber()){
                     Array.Clear(data,0,data.Length);copying=false;
                     if(ticket==epoch && window.IsVisible)Notify("窗口或剪贴板已变化，请重新选择");
                     return;
@@ -235,10 +236,12 @@ namespace XClip
                         if(ticket!=epoch || exiting)return;
                         if(!ok){Notify("写入剪贴板失败，请重试");return;}
                         if(copyOnly && ShowCopyFeedback(copyButton,row))return;
-                        if(!paste || !window.IsActive || Desktop.GetForegroundWindow()!=hwnd || !Desktop.SameWindow(dest,pid)){
+                        bool focused=side ? ShellFocused && dest==target && pid==targetPid :
+                            window.IsActive && Desktop.GetForegroundWindow()==hwnd;
+                        if(!paste || !focused || !Desktop.SameWindow(dest,pid)){
                             Notify("已复制，可按 Ctrl + V 粘贴");return;
                         }
-                        Desktop.SetForegroundWindow(dest);
+                        if(!side)Desktop.SetForegroundWindow(dest);
                         Hide();
                         if(!await Desktop.Paste(hwnd,dest,pid))
                             Notify("未自动粘贴，请确认内容后按 Ctrl + V");
@@ -257,7 +260,7 @@ namespace XClip
             Show("History",!enable);Show("Brand",!enable);Show("Settings",!enable);
             if(enable){
                 if(hotkeys!=null && !hotkeys.Active)Notify(Strings.T("{0} 不可用，请单击更换快捷键",prefs.Shortcut));
-                N<CheckBox>("WinV").IsChecked=hotkeys!=null ? hotkeys.WinV:prefs.WinV;
+                UpdateWinV();
                 N<CheckBox>("Paste").IsChecked=prefs.AutoPaste;
                 try{N<CheckBox>("Startup").IsChecked=Options.Startup;}catch(Exception){Notify("无法读取开机自启状态");}
             }

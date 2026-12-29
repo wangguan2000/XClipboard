@@ -241,13 +241,17 @@ namespace XClip
             if(!normalSize.Save((int)Math.Round(r.Width/d),(int)Math.Round(r.Height/d)))
                 Notify("未能保存窗口大小");
         }
-        void PositionPanel(PixelPoint pt){
-            if(hwnd==IntPtr.Zero || fullscreen)return;
+        bool PositionPanel(PixelPoint pt,Pixels? obstacle=null){
+            if(hwnd==IntPtr.Zero || fullscreen)return false;
             var area=Forms.Screen.FromPoint(pt).WorkingArea;
             double d=Dpi;
             int w=WindowSize.PixelsAt(normalSize.Width,d),h=WindowSize.PixelsAt(normalSize.Height,d);
             var r=WindowSize.Place(area,pt,w,h,d);
-            Desktop.ApplyBounds(hwnd,r);
+            if(obstacle.HasValue){
+                r=ShellSearch.Beside(area,r,obstacle.Value,d);
+                if(r.IsEmpty)return false;
+            }
+            return Desktop.ApplyBounds(hwnd,r);
         }
         void StayInBounds(){
             if(hwnd==IntPtr.Zero || draggingSize || !window.IsVisible)return;

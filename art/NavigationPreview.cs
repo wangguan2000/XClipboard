@@ -250,7 +250,7 @@ namespace XClip {
       dc.DrawRectangle(Grad("E0EBFB","F0F2FA",25),null,new Rect(0,0,1312,692));
       dc.DrawImage(window.Icon,new Rect(45,26,36,36));
       Label(dc,Strings.T("X剪贴板"),91,24,25,"192B45",true);
-      Label(dc,"1.5.1",english?259:210,33,15,"506785",false);
+      Label(dc,"1.5.2",english?259:210,33,15,"506785",false);
       Label(dc,english ? "Ctrl + F  Search     /     Esc  Clear" : "Ctrl + F  搜索     /     Esc  清空搜索",1006,33,16,"486185",false);
       BitmapSource[] shots={found,popup,cleanup};
       string[] titles=english

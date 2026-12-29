@@ -392,11 +392,13 @@
       </Grid>
       <Border Background="{DynamicResource Divider}" Height="1"/>
       <Grid Height="50">
-       <StackPanel VerticalAlignment="Center">
+       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <StackPanel VerticalAlignment="Center" Margin="0,0,5,0">
         <TextBlock Text="{DynamicResource UiTakeover}"/>
-        <TextBlock Text="{DynamicResource UiWhileRunning}" Style="{StaticResource Sub}" Margin="0,4,0,0"/>
+        <TextBlock Name="WinVStatus" Style="{StaticResource Sub}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
        </StackPanel>
-       <CheckBox Name="WinV" AutomationProperties.Name="{DynamicResource UiTakeover}" Style="{StaticResource Switch}"/>
+       <Button Grid.Column="1" Name="WinVHelp" Background="{DynamicResource Pill}" Foreground="{DynamicResource Accent}" FontSize="11.5" FontWeight="DemiBold" Padding="9,0" Height="26" Margin="0,0,10,0"/>
+       <CheckBox Grid.Column="2" Name="WinV" AutomationProperties.Name="{DynamicResource UiTakeover}" Style="{StaticResource Switch}"/>
       </Grid>
        <Border Background="{DynamicResource Divider}" Height="1"/>
       <Grid Height="38"><TextBlock Text="{DynamicResource UiStartup}" VerticalAlignment="Center"/><CheckBox Name="Startup" AutomationProperties.Name="{DynamicResource UiStartup}" Style="{StaticResource Switch}"/></Grid>

@@ -21,8 +21,8 @@ using Forms=System.Windows.Forms;
 [assembly: AssemblyTitle("X剪贴板")]
 [assembly: AssemblyProduct("X剪贴板")]
 [assembly: AssemblyDescription("本地剪贴板历史")]
-[assembly: AssemblyVersion("1.5.1.0")]
-[assembly: AssemblyFileVersion("1.5.1.0")]
+[assembly: AssemblyVersion("1.5.2.0")]
+[assembly: AssemblyFileVersion("1.5.2.0")]
 namespace XClip
 {
     internal static class Program
@@ -30,6 +30,7 @@ namespace XClip
         [STAThread]
         static int Main(string[] args)
         {
+            if(args.Length!=0 && args[0]==WinVAssist.Flag)return WinVAssist.Run(args);
             try {
                 bool first;
                 bool silent = args.Length==1 && args[0]=="--startup";
@@ -128,15 +129,8 @@ namespace XClip
             Click("Repository",OpenProject);
             Click("StarProject",OpenProject);
             Click("Shortcut",Record);
-            N<CheckBox>("WinV").Click+=delegate {
-                bool requested=N<CheckBox>("WinV").IsChecked==true;
-                if(hotkeys!=null && hotkeys.SetWinV(requested)) {
-                    prefs.WinV=requested;SavePrefs();
-                } else {
-                    N<CheckBox>("WinV").IsChecked=hotkeys!=null && hotkeys.WinV;
-                    Notify("Win + V 不可用，请使用自定义快捷键");
-                }
-            };
+            N<CheckBox>("WinV").Click+=delegate {ChangeWinV();};
+            Click("WinVHelp",ToggleAssist);
             N<CheckBox>("Startup").Click+=delegate{
                 var check=N<CheckBox>("Startup");
                 try{Options.Startup=check.IsChecked==true; check.IsChecked=Options.Startup;}
@@ -150,6 +144,7 @@ namespace XClip
             SetupSizing(home);
             InitializeNavigator();
             SetupSearch();
+            WatchShell();
             SetupAppearance();
             GlassMotion.Attach(N<Grid>("FilterGlass"));
             GlassMotion.Attach(N<Grid>("ModeGlass"));
@@ -172,7 +167,7 @@ namespace XClip
             if(!hotkeys.Register(prefs.Mods,prefs.KeyCode))
                 Notify(Strings.T("{0} 已被占用，请在设置中更换",prefs.Shortcut));
             UpdateTray();
-            if(prefs.WinV && !hotkeys.SetWinV(true)) Notify("Win + V 不可用，请使用自定义快捷键");
+            if(prefs.WinV)SetNormal(true);
             indexingEnabled=true;
             Load();
             if(!silent) Open(true,false);
@@ -204,15 +199,14 @@ namespace XClip
         IntPtr Message(IntPtr h,int msg,IntPtr wp,IntPtr lp,ref bool handled)
         {
             if(exiting) return IntPtr.Zero;
+            if(msg==0x0021 && besideShell){handled=true;return new IntPtr(3);} // WM_MOUSEACTIVATE: MA_NOACTIVATE
             if(msg==0x007E || msg==0x02E0 || (msg==0x1A && wp.ToInt64()==47)) ScreenChanged();
             if(SystemTheme.IsChange(msg)) ThemeChanged();
             if(msg==0x31D && !paused && bridge!=null) bridge.OnChanged();
             if((msg==0x312 && hotkeys!=null && hotkeys.Active) ||
                (msg==Hotkeys.WinVMessage && hotkeys!=null && hotkeys.WinV)){
                 handled=true;
-                if(recording) StopRecording();
-                else if(window.IsVisible && window.IsActive) Hide();
-                else Open(false,false);
+                HandleShortcut(msg==Hotkeys.WinVMessage);
             }
             return IntPtr.Zero;
         }
@@ -225,17 +219,38 @@ namespace XClip
             CloseRowMenu();
             UpdateTheme();
             if(!window.IsActive) target=Desktop.Target(out targetPid);
-            if(fromLauncher || config || !window.IsActive && settings) target=IntPtr.Zero;
+            if(fromLauncher || config)target=IntPtr.Zero;
             var pointer=Forms.Cursor.Position;
             rail.GuardOpening(pointer,Dpi);
-            if(!window.IsVisible) {
+            StopShell();
+            bool shell=!window.IsActive && !confirming && !cleaning && ShellSearch.Matches(target,targetPid);
+            if(!shell && !window.IsActive && settings)target=IntPtr.Zero;
+            if(!window.IsVisible || shell) {
                 epoch++;
-                PositionPanel(pointer);
-                window.Show();
-                PositionPanel(pointer);
+                if(shell && fullscreen)LeaveFullscreen();
+                besideShell=shell && PositionPanel(pointer,Desktop.WindowBounds(target));
+                if(!besideShell)PositionPanel(pointer);
+                if(!window.IsVisible){
+                    bool activate=window.ShowActivated;
+                    try{
+                        if(besideShell)window.ShowActivated=false;
+                        window.Show();
+                    }finally{window.ShowActivated=activate;}
+                }
+                if(shell && !window.IsActive && PositionPanel(pointer,Desktop.WindowBounds(target))){
+                    besideShell=true;
+                    ShellSearch.Raise(hwnd);
+                    shellWatch.Start();
+                }else{
+                    besideShell=false;
+                    PositionPanel(pointer);
+                }
                 rail.GuardOpening(pointer,Dpi);
             }
-            window.Activate();Desktop.SetForegroundWindow(hwnd);
+            if(!besideShell){
+                if(shell)ActivateInstead();
+                else{window.Activate();Desktop.SetForegroundWindow(hwnd);}
+            }
             if(!confirming) {
                 Config(config);
                 if(!config && !cleaning){
@@ -256,6 +271,7 @@ namespace XClip
         {
             if(exiting || erasing || hiding) return;
             hiding=true;
+            StopShell();
             ClearCopyFeedback(false);
             CancelImageClick();
             ClosePicture();
@@ -339,6 +355,8 @@ namespace XClip
         {
             if(exiting)return;
             exiting=true;
+            shellWatch.Stop();
+            StopAssist();
             ClearCopyFeedback(false);
             systemTheme.Dispose();
             StopIconRefresh();

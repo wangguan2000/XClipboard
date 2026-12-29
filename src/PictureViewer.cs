@@ -93,7 +93,7 @@ namespace XClip {
         void FinishImageClick(){
             var row=clickCandidate;
             CancelImageClick();
-            if(row==null || row.Removed || !window.IsActive || exiting || hiding || settings || cleaning ||
+            if(row==null || row.Removed || (!window.IsActive && !ShellFocused) || exiting || hiding || settings || cleaning ||
                 confirming || erasing || menuRow!=null || viewing!=null || !filtered.Contains(row))return;
             if(clickVersion!=clipboardVersion()){Notify("剪贴板已变化，未覆盖新内容");return;}
             Choose(row,false);
@@ -105,6 +105,7 @@ namespace XClip {
             return WindowSize.Fit(screen,new Pixels(before.X+(before.Width-w)/2,before.Y+(before.Height-h)/2,w,h),dpi);
         }
         void ShowPictureFrame(ClipRow row){
+            if(besideShell){TakeFocus();window.Activate();}
             previousFull=fullscreen;previousRestore=restoreRect;previousDpi=restoreDpi;
             previousPanel=hwnd==IntPtr.Zero?Pixels.Empty:Desktop.WindowBounds(hwnd);
             viewing=row;

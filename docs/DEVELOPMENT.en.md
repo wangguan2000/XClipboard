@@ -1,4 +1,8 @@
-# Build and test X Clipboard 1.5.1
+# Build and test X Clipboard 1.5.2
+
+The app and installer run as the invoking user. Only **Admin help** requests approval for a separate instance. The helper branches before the mutex and data store. It checks the parent image, account and session and exits with its parent. Only ready, press and stop events cross the boundary. The original process handles paste.
+
+Tests use two same-privilege processes with a simulated listener. They request no elevation and install no keyboard hooks. Shell tests cover host paths, monitor layouts, limited space and mouse activation. Manual checks still include clicking a card in Start and Search, cancelling paste on focus changes, approving and declining consent with the same account and restoring Win + V on quit.
 
 [Project home](../README.md) · [中文](DEVELOPMENT.zh-CN.md) · [User guide](guide.en.md)
 

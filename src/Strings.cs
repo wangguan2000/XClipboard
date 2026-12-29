@@ -155,6 +155,18 @@ namespace XClip
             Add("呼出面板", "Show panel", "パネルを表示", "패널 열기");
             Add("单击后按下新快捷键", "Click, then press a new shortcut", "クリックして新しいキーを押してください", "클릭한 후 새 단축키를 누르세요");
             Add("接管 Win + V", "Use Win + V", "Win + V を使う", "Win + V 사용");
+            Add("按 Win + V 测试","Press Win + V to test","Win + V でテスト","Win + V로 테스트");
+            Add("已收到 Win + V","Win + V received","Win + V を受信しました","Win + V 수신됨");
+            Add("Win + V 测试成功","Win + V test passed","Win + V のテストに成功しました","Win + V 테스트 성공");
+            Add("管理员辅助","Admin help","管理者補助","관리자 지원");
+            Add("停用辅助","Stop help","補助を停止","지원 중지");
+            Add("等待 Windows 确认","Waiting for Windows","Windows の確認待ち","Windows 확인 대기 중");
+            Add("接管失败，请用备用快捷键","Use your other shortcut","別のキーを使用してください","다른 단축키를 사용하세요");
+            Add("仅本次运行。需 Windows 授权，仅处理 Win + V，不读取剪贴板。","For this session only. Requires Windows approval. Handles only Win + V and never reads the clipboard.","今回のみ。Windows の承認が必要です。Win + V のみを処理し、クリップボードは読みません。","이번 실행에만 적용됩니다. Windows 승인이 필요합니다. Win + V만 처리하며 클립보드를 읽지 않습니다.");
+            Add("停止辅助，恢复普通模式","Stop the helper and return to standard mode","補助を停止して通常モードに戻す","지원을 중지하고 일반 모드로 돌아가기");
+            Add("已取消，继续使用普通模式","Cancelled. Standard mode is still on.","キャンセルしました。通常モードを続けます。","취소했습니다. 일반 모드를 유지합니다.");
+            Add("辅助已退出，已恢复普通模式","Helper closed. Standard mode restored.","補助が終了し、通常モードに戻りました。","지원이 종료되어 일반 모드로 돌아왔습니다.");
+            Add("辅助未启动，请使用同一账户授权或改用备用快捷键","Helper unavailable. Approve with the same account or use your other shortcut.","補助を起動できません。同じアカウントで承認するか、別のキーをお使いください。","지원을 시작할 수 없습니다. 같은 계정으로 승인하거나 다른 단축키를 사용하세요.");
             Add("仅在 X剪贴板运行时生效", "Only while X Clipboard is running", "Xクリップボードの実行中のみ有効", "X 클립보드 실행 중에만 적용됩니다");
             Add("常规", "General", "一般", "일반");
             Add("开机自启", "Start at sign-in", "ログイン時に起動", "로그인 시 자동 실행");

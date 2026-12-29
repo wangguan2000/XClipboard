@@ -79,13 +79,14 @@ namespace XClip
 
         // Only constructed when the user explicitly opts into Win+V. All callback
         // state concerns a single V press. Other input passes straight through.
-        private sealed class WinVListener
+        internal sealed class WinVListener
         {
             private const int WH_KEYBOARD_LL = 13, VK_V = 0x56, VK_LWIN = 0x5B, VK_RWIN = 0x5C;
             private const int VK_CONTROL = 0x11, VK_SHIFT = 0x10, VK_MENU = 0x12;
             private const int LLKHF_INJECTED = 0x10, LLKHF_UP = 0x80;
             private const uint QS_ALLINPUT = 0x04FF, MWMO_INPUTAVAILABLE = 4, PM_REMOVE = 1;
             private readonly IntPtr target;
+            private readonly EventWaitHandle pressed;
             private readonly Thread thread;
             private readonly ManualResetEvent ready = new ManualResetEvent(false);
             private readonly ManualResetEvent stop = new ManualResetEvent(false);
@@ -95,14 +96,16 @@ namespace XClip
             private volatile bool running, stopping;
             private bool consumeV;
 
-            internal WinVListener(IntPtr hwnd)
+            internal WinVListener(IntPtr hwnd,EventWaitHandle signal=null)
             {
                 target = hwnd;
+                pressed = signal;
                 callback = OnKey;
                 thread = new Thread(Pump) { IsBackground = true, Name = "XClip Win+V" };
             }
 
             internal bool Active { get { return running && !stopping; } }
+            internal WaitHandle Finished { get { return stop; } }
 
             internal bool Start()
             {
@@ -147,12 +150,16 @@ namespace XClip
                     running = false;
                     if (hook != IntPtr.Zero) UnhookWindowsHookEx(hook);
                     GC.KeepAlive(callback);
-                    GC.KeepAlive(stop);
+                    stop.Set();
                     ready.Set();
                 }
             }
 
             private static bool Held(int vk) { return GetAsyncKeyState(vk) < 0; }
+            private bool Signal(){
+                if(pressed==null)return PostMessageW(target, WinVMessage, IntPtr.Zero, IntPtr.Zero);
+                try{return pressed.Set();}catch(ObjectDisposedException){return false;}
+            }
 
             private IntPtr OnKey(int code, IntPtr message, IntPtr data)
             {
@@ -170,7 +177,7 @@ namespace XClip
                         }
                         if (!up && (Held(VK_LWIN) || Held(VK_RWIN)) &&
                             !Held(VK_CONTROL) && !Held(VK_SHIFT) && !Held(VK_MENU) &&
-                            PostMessageW(target, WinVMessage, IntPtr.Zero, IntPtr.Zero))
+                            Signal())
                         {
                             consumeV = true;
                             // An unassigned key masks a lone Windows-key release
