@@ -67,7 +67,7 @@ namespace XClip {
             pictureStage.LostMouseCapture+=delegate{DrawPicture();};
             Click("PictureBack",ClosePicture);
             Click("PictureFull",SwitchFullscreen);
-            Click("PictureCopy",delegate{Choose(viewing,true);});
+            Click("PictureCopy",delegate{Choose(viewing,true,N<Button>("PictureCopy"));});
             Click("PictureMinus",delegate{ZoomPicture(-120);});
             Click("PicturePlus",delegate{ZoomPicture(120);});
             Click("PictureFit",delegate{if(picture!=null){picture.Fit();DrawPicture();}});
@@ -217,7 +217,7 @@ namespace XClip {
             if(key==Key.Escape || key==Key.Back){if(!e.IsRepeat)ClosePicture();return;}
             if(key==Key.F11){if(!e.IsRepeat)SwitchFullscreen();return;}
             if(picture==null)return;
-            if(key==Key.C && Keyboard.Modifiers==ModifierKeys.Control){if(!e.IsRepeat)Choose(viewing,true);return;}
+            if(key==Key.C && Keyboard.Modifiers==ModifierKeys.Control){if(!e.IsRepeat)Choose(viewing,true,N<Button>("PictureCopy"));return;}
             if(key==Key.OemPlus || key==Key.Add)ZoomPicture(120);
             else if(key==Key.OemMinus || key==Key.Subtract)ZoomPicture(-120);
             else if(key==Key.D0 || key==Key.NumPad0){picture.Fit();DrawPicture();}

@@ -29,6 +29,19 @@ namespace XClip
         int wheelRemainder;
         double contentHeight=double.PositiveInfinity;
         bool dragging, releasing;
+        System.Drawing.Point? openingPointer;
+        int motionThreshold;
+        internal void GuardOpening(System.Drawing.Point cursor,double dpi){
+            openingPointer=cursor;
+            motionThreshold=WindowSize.PixelsAt(4,dpi);
+        }
+        internal bool AllowHover(System.Drawing.Point cursor){
+            if(!openingPointer.HasValue)return true;
+            var p=openingPointer.Value;
+            if(Math.Abs(cursor.X-p.X)<motionThreshold && Math.Abs(cursor.Y-p.Y)<motionThreshold)return false;
+            openingPointer=null;
+            return true;
+        }
         readonly DispatcherTimer edgeScroll;
         int direction;
         public Action<int> PreviewIndex, PickIndex;
@@ -166,6 +179,8 @@ namespace XClip
         }
         protected override void OnMouseMove(MouseEventArgs e){
             base.OnMouseMove(e);
+            // Moving a window under a stationary pointer also generates WPF mouse moves.
+            if(openingPointer.HasValue && !AllowHover(System.Windows.Forms.Cursor.Position))return;
             var p=e.GetPosition(this);
             int index=HitIndex(p.Y,dragging);
             if(index>=0)Inspect(index,false);
@@ -185,6 +200,7 @@ namespace XClip
         }
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e){
             base.OnMouseLeftButtonDown(e);
+            openingPointer=null;
             double y=e.GetPosition(this).Y;
             int index=HitIndex(y,false);
             if(index<0){
@@ -216,6 +232,7 @@ namespace XClip
         }
         protected override void OnMouseRightButtonUp(MouseButtonEventArgs e){
             base.OnMouseRightButtonUp(e);
+            openingPointer=null;
             var point=e.GetPosition(this);
             int index=HitIndex(point.Y,false);
             if(index<0 || RightClick==null)return;
@@ -223,6 +240,7 @@ namespace XClip
             RightClick(index,point);
         }
         internal void Wheel(int delta,double y){
+            openingPointer=null;
             if(count==0)return;
             wheelRemainder+=delta;
             int notches=wheelRemainder/120;

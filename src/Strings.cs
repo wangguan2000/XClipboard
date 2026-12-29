@@ -179,6 +179,7 @@ namespace XClip
             Add("此记录无法读取，可在清理中删除", "Can’t read this item. Use Clean up to delete it.", "読み込めません。「整理」から削除できます。", "읽을 수 없는 항목입니다. ‘정리’에서 삭제할 수 있습니다.");
             Add("窗口或剪贴板已变化，请重新选择", "The window or clipboard changed. Select the item again.", "ウィンドウかクリップボードが変わりました。選び直してください。", "창 또는 클립보드가 변경되었습니다. 다시 선택하세요.");
             Add("写入剪贴板失败，请重试", "Couldn’t copy to the clipboard. Try again.", "クリップボードにコピーできません。もう一度お試しください。", "클립보드에 복사하지 못했습니다. 다시 시도하세요.");
+            Add("已复制", "Copied", "コピーしました", "복사됨");
             Add("已复制，可按 Ctrl + V 粘贴", "Copied. Press Ctrl + V to paste.", "コピーしました。Ctrl + V で貼り付けます。", "복사했습니다. Ctrl + V로 붙여넣으세요.");
             Add("未自动粘贴，请确认内容后按 Ctrl + V", "Auto-paste failed. Check the contents, then press Ctrl + V.", "自動貼り付けができません。内容を確認して Ctrl + V を押してください。", "자동 붙여넣기를 하지 못했습니다. 내용을 확인하고 Ctrl + V를 누르세요.");
             Add("无法读取这条记录，请检查本地文件", "Can’t read this item. Check the local file.", "読み込めません。ローカルファイルを確認してください。", "항목을 읽을 수 없습니다. 로컬 파일을 확인하세요.");

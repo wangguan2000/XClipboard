@@ -12,21 +12,31 @@
 
 <p align="center">
   <a href="#中文">中文</a> · <a href="#english">English</a> ·
-  <a href="https://github.com/wangguan2000/XClipboard/releases/tag/v1.5.0">v1.5.0</a> ·
-  <a href="https://github.com/wangguan2000/XClipboard/releases/download/v1.5.0/SHA256SUMS.txt">SHA-256</a> ·
+  <a href="https://github.com/wangguan2000/XClipboard/releases/tag/v1.5.1">v1.5.1</a> ·
+  <a href="https://github.com/wangguan2000/XClipboard/releases/download/v1.5.1/SHA256SUMS.txt">SHA-256</a> ·
   <a href="LICENSE">MIT</a>
 </p>
 
-| Windows 11 | 下载 v1.5.0 · Download | 大小 Size |
+| Windows 11 | 下载 v1.5.1 · Download | 大小 Size |
 | --- | --- | ---: |
-| **免安装版 · Portable** | [XClipboard-Portable.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.0/XClipboard-Portable.exe) | 338 KiB |
-| **安装版 · Installer** | [XClipboard-Setup.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.0/XClipboard-Setup.exe) | 535.5 KiB |
+| **免安装版 · Portable** | [XClipboard-Portable.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.1/XClipboard-Portable.exe) | 341 KiB |
+| **安装版 · Installer** | [XClipboard-Setup.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.1/XClipboard-Setup.exe) | 538.5 KiB |
 
-[源代码 · Source ZIP](https://github.com/wangguan2000/XClipboard/archive/refs/tags/v1.5.0.zip) · [中文构建指南](docs/DEVELOPMENT.zh-CN.md) · [Build from source](docs/DEVELOPMENT.en.md)
+[源代码 · Source ZIP](https://github.com/wangguan2000/XClipboard/archive/refs/tags/v1.5.1.zip) · [中文构建指南](docs/DEVELOPMENT.zh-CN.md) · [Build from source](docs/DEVELOPMENT.en.md)
 
 **中文 · English · 日本語 · 한국어**　｜　齿轮 → 语言　·　Settings → Language　｜　[旧版下载 · Previous releases](https://github.com/wangguan2000/XClipboard/releases)
 
 ## 中文
+
+### v1.5.1 右侧弹出与复制反馈
+
+按 **Win + V** 或自定义快捷键，面板优先在鼠标右上方打开。上方放不下时改到右下方，靠近屏幕右边缘时翻到左侧。打开时列表停在第一条，即使鼠标正好落在左侧横条上，也要等你移动鼠标才会预览其他记录。
+
+点击卡片右上角的复制按钮，成功后图标会变成绿色对勾，约两秒后恢复。图片预览也有相同反馈。复制失败时会显示提示。
+
+<p align="center"><img src="docs/images/placement.png" width="720" alt="弹出位置示意 · Panel above or below the pointer on its right"></p>
+
+<p align="center"><img src="docs/images/copy-feedback.gif" width="412" alt="文本和图片复制成功的绿色对勾 · Green check after copying text or an image"></p>
 
 ### v1.5.0 液态玻璃动效
 
@@ -79,11 +89,19 @@ Windows 自带的跨设备剪贴板同步由系统单独控制。需要将内容
 
 只有主动点击设置底部的仓库链接或「点击⭐收藏」时，系统才会调用默认浏览器访问 GitHub。链接只含固定的仓库地址。需要收藏时，在 GitHub 页面上点击 Star。
 
-**开始使用**　免安装版双击即用，安装版仅为当前用户安装。升级前请从托盘退出旧版，两版共用本机历史和设置。两个 EXE 均未签名，可用[发布页的校验文件](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.0/SHA256SUMS.txt)核对下载。
+**开始使用**　免安装版双击即用，安装版仅为当前用户安装。升级前请从托盘退出旧版，两版共用本机历史和设置。两个 EXE 均未签名，可用[发布页的校验文件](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.1/SHA256SUMS.txt)核对下载。
 
 [中文使用指南](docs/guide.zh-CN.md) · [离线构建与测试](docs/DEVELOPMENT.zh-CN.md) · [查看源代码](src) · [MIT 许可证](LICENSE)
 
 ## English
+
+### Panel placement and copy feedback in v1.5.1
+
+Press **Win + V** or your custom shortcut to open the panel above and to the right of the pointer. It flips below when space is tight above, or to the left near the right edge. The list opens at the first record. A stationary pointer over the history rail no longer jumps to another item.
+
+Click the copy button on a card or in the image viewer. A green check appears after a successful copy and changes back after about two seconds. If the copy fails, the app displays a warning.
+
+<p align="center"><img src="docs/images/copy-feedback.gif" width="412" alt="Copying a text card and an image in light and dark modes"></p>
 
 ### Liquid Glass animations in v1.5.0
 
@@ -136,6 +154,6 @@ Windows manages its own clipboard sync separately. For local-only use, disable c
 
 Clicking the repository link or **Star on GitHub** in Settings opens the fixed project URL in your default browser. To star the project, click **Star** on GitHub.
 
-**Get started**　Run the portable EXE directly or install for the current user. Choose **Quit** from the tray before upgrading. Both builds share your history and settings. The binaries are unsigned. Compare the file hashes with [the release checksums](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.0/SHA256SUMS.txt).
+**Get started**　Run the portable EXE directly or install for the current user. Choose **Quit** from the tray before upgrading. Both builds share your history and settings. The binaries are unsigned. Compare the file hashes with [the release checksums](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.1/SHA256SUMS.txt).
 
 [User guide](docs/guide.en.md) · [Offline build and tests](docs/DEVELOPMENT.en.md) · [Source code](src) · [MIT license](LICENSE)

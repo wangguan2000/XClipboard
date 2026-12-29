@@ -1,6 +1,12 @@
-# X Clipboard 1.5.0 user guide
+# X Clipboard 1.5.1 user guide
 
 [Project home](../README.md) · [中文](guide.zh-CN.md) · [Repository](https://github.com/wangguan2000/XClipboard)
+
+## Opening the panel and confirming copies in v1.5.1
+
+At launch or when you press Win + V or your custom shortcut, the panel opens above and to the right of the pointer. If space is tight above, it opens below and to the right. Near the right edge it flips to the left. If neither side fits, it uses the edge with more space. Even if the pointer lands on the history rail, the list opens at the top. Move the pointer to preview a record. Clicks and the scroll wheel work immediately.
+
+Use the copy button in the upper right of a card to copy without pasting. A green check appears only after a successful copy and resets after about two seconds. The image viewer uses the same feedback. If a copy fails, the original icon stays in place and the app displays a warning.
 
 ## Liquid glass controls in v1.5.0
 
@@ -8,7 +14,7 @@ The highlight slides between categories, appearance options and languages, inclu
 
 Controls follow **Windows Settings → Accessibility → Visual effects → Animation effects**. Turn this off for instant switching. The app draws these effects locally without downloading components.
 
-## Upgrading from versions 1.0 through 1.4.3
+## Upgrading from versions 1.0 through 1.5.0
 
 Right-click the old tray icon and choose **Quit**. Run the new installer over the previous version, or replace the portable EXE. Your saved history, hotkeys, theme, language and window size stay with your Windows account. If you move the EXE, turn off **Start at sign-in** before moving it and turn it back on from the new location.
 
@@ -17,7 +23,7 @@ Right-click the old tray icon and choose **Quit**. Run the new installer over th
 - **Portable** — Save `XClipboard-Portable.exe` to a permanent local folder and double-click it. The EXE runs directly. History stays in your Windows profile.
 - **Installer** — Open `XClipboard-Setup.exe`. Review the location and choose whether to add a desktop shortcut. It installs in `%LOCALAPPDATA%\Programs\XClip` for the current user without administrator privileges.
 
-**Missing desktop icon?** Press Win + D, click an empty area of the desktop and press F5. If the icon is still missing, quit X Clipboard from the tray, run the v1.5.0 installer, select **Create a desktop shortcut** and click **Install**. The installer creates a missing shortcut or refreshes the existing icon. Your history and settings stay in place. If the icon is already visible, you can skip reinstalling.
+**Missing desktop icon?** Press Win + D, click an empty area of the desktop and press F5. If the icon is still missing, quit X Clipboard from the tray, run the v1.5.1 installer, select **Create a desktop shortcut** and click **Install**. The installer creates a missing shortcut or refreshes the existing icon. Your history and settings stay in place. If the icon is already visible, you can skip reinstalling.
 
 Both builds share the same settings and history. Only one instance runs in a sign-in session. Quit from the tray before switching builds. On first launch, open the gear menu and select **English** in the row labeled **语言**. The installer has its own language switch.
 
@@ -45,7 +51,7 @@ The app uses grayscale text smoothing throughout the panel, search field, contex
 
 Text cards and search results share a default type size of 16 device-independent pixels and a line height of 24. Text adjusts to the panel size and display scale. Press Ctrl + Plus to enlarge the panel or Ctrl + 0 to restore its default size.
 
-Right-click an image card to pin, unpin or delete it. Words inside images remain searchable locally. Copying an image puts the original picture on the clipboard. Version 1.5.0 can reuse image indexes from 1.4.0 through 1.4.3.
+Right-click an image card to pin, unpin or delete it. Words inside images remain searchable locally. Copying an image puts the original picture on the clipboard. Version 1.5.1 can reuse image indexes from 1.4.0 through 1.5.0.
 
 ## 3. Pin items and protect them during cleanup
 

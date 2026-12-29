@@ -204,10 +204,10 @@ namespace XClip
         void CopyClick(object sender,RoutedEventArgs e){
             var b=e.OriginalSource as Button;
             if(b!=null && (b.Tag as string)=="copy" && !cleaning){
-                e.Handled=true; Choose(b.DataContext as ClipRow,true);
+                e.Handled=true; Choose(b.DataContext as ClipRow,true,b);
             }
         }
-        async void Choose(ClipRow row,bool copyOnly){
+        async void Choose(ClipRow row,bool copyOnly,Button copyButton=null){
             if(row==null || row.Removed || confirming || copying || erasing || exiting ||
                (viewing!=null && (viewing!=row || !copyOnly)))return;
             CancelImageClick();
@@ -215,6 +215,7 @@ namespace XClip
                 row.Marked=!row.Marked;checkedCount+=row.Marked?1:-1;UpdateFooter();return;
             }
             if(chosenRow!=null && chosenRow!=row){chosenRow=null;SyncCards();}
+            ClearCopyFeedback(false);
             if(row.Failed){ Notify("此记录无法读取，可在清理中删除"); return; }
             copying=true;
             int ticket=epoch;
@@ -233,6 +234,7 @@ namespace XClip
                     try{
                         if(ticket!=epoch || exiting)return;
                         if(!ok){Notify("写入剪贴板失败，请重试");return;}
+                        if(copyOnly && ShowCopyFeedback(copyButton,row))return;
                         if(!paste || !window.IsActive || Desktop.GetForegroundWindow()!=hwnd || !Desktop.SameWindow(dest,pid)){
                             Notify("已复制，可按 Ctrl + V 粘贴");return;
                         }

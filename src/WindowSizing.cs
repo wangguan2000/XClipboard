@@ -66,6 +66,20 @@ namespace XClip
             int h=Limit(proposed.Height,PixelsAt(MinHeight,dpi),area.Height);
             return new Pixels(Limit(proposed.Left,area.Left,area.Right-w),Limit(proposed.Top,area.Top,area.Bottom-h),w,h);
         }
+        internal static Pixels Place(Pixels area,PixelPoint cursor,int width,int height,double dpi){
+            var rect=Fit(area,new Pixels(area.Left,area.Top,width,height),dpi);
+            int w=rect.Width,h=rect.Height;
+            // Anchor a corner to the pointer. Choose each axis independently so
+            // a vertical flip never centers the panel horizontally over the pointer.
+            int gap=PixelsAt(8,dpi);
+            int right=area.Right-cursor.X,left=cursor.X-area.Left;
+            int above=cursor.Y-area.Top,below=area.Bottom-cursor.Y;
+            bool openRight=right>=w+gap || right>=left;
+            bool openAbove=above>=h+gap || above>=below;
+            int x=openRight?cursor.X+gap:cursor.X-gap-w;
+            int y=openAbove?cursor.Y-gap-h:cursor.Y+gap;
+            return Fit(area,new Pixels(x,y,w,h),dpi);
+        }
         internal static Pixels Stretch(Pixels area,Pixels start,string edge,int dx,int dy,double dpi){
             int w=Math.Min(area.Width,PixelsAt(MinWidth,dpi));
             int h=Math.Min(area.Height,PixelsAt(MinHeight,dpi));
@@ -227,15 +241,12 @@ namespace XClip
             if(!normalSize.Save((int)Math.Round(r.Width/d),(int)Math.Round(r.Height/d)))
                 Notify("未能保存窗口大小");
         }
-        void PositionPanel(bool center){
+        void PositionPanel(PixelPoint pt){
             if(hwnd==IntPtr.Zero || fullscreen)return;
-            var pt=Forms.Cursor.Position;
             var area=Forms.Screen.FromPoint(pt).WorkingArea;
             double d=Dpi;
             int w=WindowSize.PixelsAt(normalSize.Width,d),h=WindowSize.PixelsAt(normalSize.Height,d);
-            int x=center?area.Left+(area.Width-w)/2:pt.X-WindowSize.PixelsAt(35,d);
-            int y=center?area.Top+(area.Height-h)/2:pt.Y-WindowSize.PixelsAt(23,d);
-            var r=WindowSize.Fit(area,new Pixels(x,y,w,h),d);
+            var r=WindowSize.Place(area,pt,w,h,d);
             Desktop.ApplyBounds(hwnd,r);
         }
         void StayInBounds(){

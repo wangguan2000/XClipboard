@@ -42,6 +42,40 @@ namespace XClip {
     }
   }
   static void Verify(bool b,string s){if(!b)throw new Exception(s);Console.WriteLine("OK "+s);}
+  static Button FindCopy(DependencyObject node){
+    var button=node as Button;
+    if(button!=null && button.Name=="Copy")return button;
+    for(int i=0;i<VisualTreeHelper.GetChildrenCount(node);i++){
+        var hit=FindCopy(VisualTreeHelper.GetChild(node,i));
+        if(hit!=null)return hit;
+    }
+    return null;
+  }
+  async Task CheckCopyFeedback(){
+    var first=FindCopy(feed.ItemContainerGenerator.ContainerFromIndex(0));
+    var second=FindCopy(feed.ItemContainerGenerator.ContainerFromIndex(1));
+    var glyph=(Grid)first.Content;
+    var check=(System.Windows.Shapes.Path)glyph.Children[1];
+    Verify(first.IsVisible && second.IsVisible && glyph.Children[0].Opacity==1 && check.Opacity==0,"copy button default glyphs");
+    Verify(!ShowCopyFeedback(first,rows[1]) && acknowledged==null,"ignore late completion on reused card");
+    Verify(ShowCopyFeedback(first,rows[0]) && check.Opacity==1 && glyph.Children[0].Opacity==0 &&
+           (string)first.ToolTip=="已复制" && N<Border>("Toast").Visibility!=Visibility.Visible,"image card shows local check without toast");
+    var original=((SolidColorBrush)check.Stroke).Color;
+    ApplyPalette(dark!=true);window.UpdateLayout();
+    Verify(original!=((SolidColorBrush)check.Stroke).Color,"success check adapts to dark and light");
+    UpdateTheme();
+    await Task.Delay(370);
+    Verify(ShowCopyFeedback(second,rows[1]) && check.Opacity==0 && (string)first.ToolTip==Strings.T("仅复制到剪贴板"),"text copy clears earlier check");
+    await Task.Delay(350);
+    Verify(ShowCopyFeedback(second,rows[1]),"second click renews feedback");
+    await Task.Delay(1850);
+    Verify(acknowledged==second && copyReset.IsEnabled,"repeated confirmation still visible");
+    await Within(()=>acknowledged==null && !copyReset.IsEnabled,"copy icon restores automatically");
+    ShowCopyFeedback(first,rows[0]);
+    Filter(1);window.UpdateLayout();
+    Verify(acknowledged==null && !copyReset.IsEnabled,"filter change drops old feedback");
+    Filter(0);window.UpdateLayout();
+  }
   [STAThread]static int Main(){
     int result=1;
     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
@@ -62,9 +96,13 @@ namespace XClip {
   }
   async Task CheckWindowSize(){
     // Never activate the fixture or register a clipboard listener or a hotkey.
-    PositionPanel(true);await Task.Delay(150);
+    var area=System.Windows.Forms.Screen.PrimaryScreen.WorkingArea;
+    var anchor=new System.Drawing.Point(area.Left+10,area.Top+10);
+    PositionPanel(anchor);await Task.Delay(150);
     var screen=System.Windows.Forms.Screen.FromHandle(hwnd);
     var before=Desktop.WindowBounds(hwnd);
+    Verify(before==WindowSize.Place(screen.WorkingArea,anchor,WindowSize.PixelsAt(404,Dpi),WindowSize.PixelsAt(530,Dpi),Dpi),
+        "actual lower-right popup uses cursor corner and display DPI");
     Console.WriteLine("Window "+before+" DPI scale "+Dpi+" normal zoom "+panelZoom.ScaleX);
     Verify(screen.WorkingArea.Contains(before) && before.Width==Math.Min(screen.WorkingArea.Width,WindowSize.PixelsAt(404,Dpi)),"bounded normal size on current display");
     var grip=N<Grid>("GripLayer").Children.OfType<Thumb>().Single(t=>(string)t.Tag=="BR");
@@ -112,6 +150,7 @@ namespace XClip {
     DelayImageClick(photo);
     Verify(StartImageDoubleClick(photo,2) && viewing==photo && !clickDelay.IsEnabled,"double-click cancels scheduled single-click in real window");
     await Within(()=>picture!=null && pictureStage.ActualWidth>0,"real photo stage");
+    Verify(ShowCopyFeedback(N<Button>("PictureCopy"),photo),"picture viewer copy feedback");
     await Task.Delay(150);
     var larger=Desktop.WindowBounds(hwnd);
     Verify(larger==PreviewBounds(screen.WorkingArea,before,Dpi) && screen.WorkingArea.Contains(larger),"viewer grows to a bounded temporary window");
@@ -120,6 +159,7 @@ namespace XClip {
     SwitchFullscreen();await Task.Delay(130);
     Verify(fullscreen && Desktop.WindowBounds(hwnd)==screen.Bounds && viewing==photo,"photo fills current display on F11");
     ClosePicture();await Task.Delay(200);
+    Verify(acknowledged==null && !copyReset.IsEnabled,"picture close clears success state");
     Verify(!fullscreen && Desktop.WindowBounds(hwnd)==before && normalSize.Width==w && normalSize.Height==h &&
         original.Source==null && filtered.Count==1 && tab==2 && feed.SelectedItem==photo,"back restores window bounds, selected card and category");
     SwitchFullscreen();await Task.Delay(130);
@@ -161,6 +201,14 @@ namespace XClip {
     CancelBrowse(true);
     feed.ScrollIntoView(rows[101]);window.UpdateLayout();
     await Within(()=>rail.First+rail.VisibleCount==rows.Count && live.Contains(rows[101]),"scrollbar syncs to last markers");
+    rail.Inspect(rail.First+rail.VisibleCount-1,true);
+    rail.GuardOpening(System.Windows.Forms.Cursor.Position,Dpi);
+    ShowFirstRecord();window.UpdateLayout();
+    await Task.Delay(250);
+    Verify(rail.Current==-1 && rail.First==0 && previewRow==null && pendingPreview==null &&
+        feed.SelectedIndex==-1 && scroller.VerticalOffset==0 && live.Contains(rows[0]),"reopen cancels pending hover and restores first card");
+    feed.ScrollIntoView(rows[101]);window.UpdateLayout();
+    await Within(()=>rail.First+rail.VisibleCount==rows.Count,"rail still scrolls after open");
     var imageIndex=rows.Count-2;
     rail.Inspect(imageIndex,true);
     await Within(()=>previewRow==rows[imageIndex] && previewRow.Thumbnail!=null,"image expands on hover");
@@ -212,6 +260,7 @@ namespace XClip {
     window.Show();window.UpdateLayout();
     await Within(()=>live.Count==2 && rows[1].Preview!="" && rows[0].Thumbnail!=null,"realized text and preview");
     TextChecks.Tree((Visual)window.Content,"native history window");
+    await CheckCopyFeedback();
     Hide();await Task.Delay(75);
     Verify(rows[1].Preview=="" && rows[0].Thumbnail==null,"release preview on hide");
     window.Show();window.UpdateLayout();

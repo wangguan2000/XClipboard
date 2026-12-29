@@ -36,6 +36,7 @@ namespace XClip
             {"SegHover", "66FFFFFF", "22FFFFFF"},
             {"ToggleOff", "C8CFD9", "545D6E"},
             {"MutedIcon", "63738A", "A4B3C9"},
+            {"CopySuccess", "00AA60", "50DE92"},
             {"PicBack", "F3F5FA", "191D26"},
             {"Circle", "B6C1D2", "728099"},
             {"Scroll", "548190A8", "709AA8C2"},
@@ -143,6 +144,7 @@ namespace XClip
             window.Resources["UiText"]=Strings.T("文本");
             window.Resources["UiImage"]=Strings.T("图片");
             window.Resources["UiCopyOnly"]=Strings.T("仅复制到剪贴板");
+            window.Resources["UiCopied"]=Strings.T("已复制");
             window.Resources["UiPaused"]=Strings.T("已暂停");
             window.Resources["UiResume"]=Strings.T("继续记录");
             window.Resources["UiBack"]=Strings.T("返回");

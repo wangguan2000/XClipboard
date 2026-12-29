@@ -45,6 +45,27 @@ namespace XClip {
        && Nearly(WindowSize.Zoom(1920,1080,true),1080.0/498),"uniform scaling and fullscreen");
     var area=new Pixels(-1920,60,1920,1060);
     foreach(double dpi in new[]{1,1.25,1.5,2,2.5}){
+      int width=WindowSize.PixelsAt(404,dpi),height=WindowSize.PixelsAt(530,dpi);
+      int gap=WindowSize.PixelsAt(8,dpi);
+      foreach(var area2 in new[]{area,new Pixels(80,-900,1200,850),new Pixels(0,0,325,290)}){
+        for(int i=0;i<=20;i++)for(int j=0;j<=20;j++){
+          var pt=new System.Drawing.Point(area2.Left+(area2.Width-1)*i/20,area2.Top+(area2.Height-1)*j/20);
+          var pos=WindowSize.Place(area2,pt,width,height,dpi);
+          bool free=pt.X-area2.Left>=pos.Width+gap || area2.Right-pt.X>=pos.Width+gap ||
+                    pt.Y-area2.Top>=pos.Height+gap || area2.Bottom-pt.Y>=pos.Height+gap;
+          if(!area2.Contains(pos) || free && pos.Contains(pt))throw new Exception("Pointer covered "+pos+" "+pt);
+          if(pt.X+gap+pos.Width<=area2.Right){
+            if(pos.Left!=pt.X+gap)throw new Exception("Right-side alignment lost");
+          }else if(pt.X-gap-pos.Width>=area2.Left){
+            if(pos.Right!=pt.X-gap)throw new Exception("Right edge did not flip to left");
+          }else if(pos.Left!=area2.Left && pos.Right!=area2.Right)throw new Exception("Unexpected horizontal centering");
+          if(pt.Y-gap-pos.Height>=area2.Top){
+            if(pos.Bottom!=pt.Y-gap)throw new Exception("Upper offset lost");
+          }else if(pt.Y+gap+pos.Height<=area2.Bottom){
+            if(pos.Top!=pt.Y+gap)throw new Exception("Lower offset lost");
+          }else if(pos.Top!=area2.Top && pos.Bottom!=area2.Bottom)throw new Exception("Unexpected vertical centering");
+        }
+      }
       int minW=WindowSize.PixelsAt(344,dpi),minH=WindowSize.PixelsAt(450,dpi);
       var r=WindowSize.Fit(area,new Pixels(-1450,140,950,900),dpi);
       var small=WindowSize.Fit(area,new Pixels(3900,-4000,1,1),dpi);
@@ -61,6 +82,12 @@ namespace XClip {
       }
     }
     Check(WindowSize.Fit(new Pixels(0,0,350,300),area,2)==new Pixels(0,0,350,300),"small display + 360 resize cases, 8 grips, 5 DPI scales");
+    Check(true,"6615 diagonal placements, work areas, edge fallback and mixed DPI");
+    var desktop=new Pixels(0,0,1920,1200);
+    Check(WindowSize.Place(desktop,new System.Drawing.Point(900,600),404,530,1)==new Pixels(908,62,404,530),
+          "upper right preferred when both corners are free");
+    Check(WindowSize.Place(desktop,new System.Drawing.Point(900,250),404,530,1)==new Pixels(908,258,404,530),
+          "lower right when clipped above");
   }
   static void RailTests(){
     var r=new HistoryRail();
@@ -69,6 +96,15 @@ namespace XClip {
     r.PreviewIndex=i=>current=i; r.PickIndex=i=>clicked=i; r.EndPreview=delegate{resets++;};
     Check(r.HitIndex(172,true)==-1 && r.VisibleCount==0,"empty rail");
     r.SetCount(5);
+    var pointer=new System.Drawing.Point(-721,890);
+    r.GuardOpening(pointer,1.5);
+    Check(!r.AllowHover(pointer) && !r.AllowHover(new System.Drawing.Point(-716,891)) &&
+          r.AllowHover(new System.Drawing.Point(-715,890)) && r.AllowHover(pointer),
+          "activation moves and tiny jitter ignored until real motion");
+    r.GuardOpening(pointer,1.5);
+    r.Wheel(30,r.CenterY(1));
+    Check(r.AllowHover(pointer),"intentional wheel input immediately re-enables hover");
+    r.Reset();
     for(int i=0;i<5;i++){
       var y=r.CenterY(i);
       if(r.HitIndex(y,false)!=i || r.HitIndex(y-7,false)!=i || r.HitIndex(y+7,false)!=i)throw new Exception("wrong slot");

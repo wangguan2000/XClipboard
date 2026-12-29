@@ -1,4 +1,4 @@
-# 构建和测试 X剪贴板 1.5.0
+# 构建和测试 X剪贴板 1.5.1
 
 [项目首页](../README.md) · [English](DEVELOPMENT.en.md) · [使用指南](guide.zh-CN.md)
 
@@ -12,12 +12,12 @@ Windows 11 本地剪贴板历史工具。C# 5、WPF、.NET Framework 4.8。随�
 - `bin\Setup.exe` 内嵌同一个 XClip.exe，按当前用户安装。安装时将自身复制为 Uninstall.exe。
 - `.\build.ps1 -Test` 额外运行旧版偏好读取、外观和语言组合、主题变更通知模拟、全文和图片文字搜索、置顶、清理保护、图片预览、DPI 文字排版、右键删除目标、安装窗口渲染、存储、图文编解码、多 DPI 窗口边界、横线命中与悬停、卡片动画、跨分类导航、WPF 布局与选择、退出收尾、模拟剪贴板和模拟安装测试。会用自行生成的明暗图片测试本机 Windows 文字识别，另有可重复的模拟识别测试。测试数据写入 bin，不读写系统剪贴板，模拟安装不写入用户注册表。
 - `.\build.ps1 -WindowTest` 验证真实窗口的拖动缩放、取消拖动、最小尺寸、全屏还原、窗口隐藏、重开、分类、搜索与置顶、滚轮导航、图片预览窗口还原与虚拟列表。使用不可见的 WPF 窗口和测试数据，不注册热键。
-- `.\build.ps1 -Preview` 使用示例数据在 `bin\preview150` 生成中文界面截图、主题换色、搜索和图片预览动图。运行 `.\bin\NavigationPreview.exe --en` 可在 `bin\preview150-en` 导出英文版。生成示例需要相应的本机 Windows OCR 语言包。可传入 `--still` 跳过 GIF，`--themes-only` 只生成换色演示，或传入 `--pictures-only` 只演示图片预览、文字卡片和项目链接。编译预览工具时会定义 `RENDER_PREVIEW`，用软件渲染逐帧采样 WPF 动画。示例、绘制代码和动图均不进入主程序或安装包。
+- `.\build.ps1 -Preview` 使用示例数据在 `bin\preview151` 生成中文界面截图、主题换色、搜索和图片预览动图。运行 `.\bin\NavigationPreview.exe --en` 可在 `bin\preview151-en` 导出英文版。生成示例需要相应的本机 Windows OCR 语言包。可传入 `--still` 跳过 GIF，`--themes-only` 只生成换色演示，或传入 `--pictures-only` 只演示图片预览、文字卡片和项目链接。编译预览工具时会定义 `RENDER_PREVIEW`，用软件渲染逐帧采样 WPF 动画。示例、绘制代码和动图均不进入主程序或安装包。
 - 构建使用 `art\G1.ico`。原始图标的矢量绘制代码位于 `art\Icons.cs`，不参与主程序构建。
 
 ## 代码位置
 
-- `src\GlassMotion.cs` 在原生单选按钮下和复选框内绘制玻璃滑块。窗口隐藏或控件尺寸变化时停止动画。运行 `.\build.ps1 -GlassPreview` 可生成 `bin\preview150\glass.gif`，再运行 `.\bin\NavigationPreview.exe --en --glass-only` 可导出英文动图。示例需要本地对应的 OCR 语言包。
+- `src\GlassMotion.cs` 在原生单选按钮下和复选框内绘制玻璃滑块。窗口隐藏或控件尺寸变化时停止动画。运行 `.\build.ps1 -GlassPreview` 可生成 `bin\preview151\glass.gif`，再运行 `.\bin\NavigationPreview.exe --en --glass-only` 可导出英文动图。示例需要本地对应的 OCR 语言包。
 
 - `src\Main.cs` 负责单实例、窗口、托盘、监听和写入顺序。
 - `src\WindowSizing.cs` 控制八个拖动区域、统一布局缩放、显示器边界和全屏。独立的 panel.size 只保存普通窗口的逻辑宽高。旧版 preferences.dat 和历史文件无须迁移。

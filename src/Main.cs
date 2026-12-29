@@ -21,8 +21,8 @@ using Forms=System.Windows.Forms;
 [assembly: AssemblyTitle("X剪贴板")]
 [assembly: AssemblyProduct("X剪贴板")]
 [assembly: AssemblyDescription("本地剪贴板历史")]
-[assembly: AssemblyVersion("1.5.0.0")]
-[assembly: AssemblyFileVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.5.1.0")]
+[assembly: AssemblyFileVersion("1.5.1.0")]
 namespace XClip
 {
     internal static class Program
@@ -97,6 +97,7 @@ namespace XClip
             toastTimer=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(2700)};
             toastTimer.Tick+=delegate {Dismiss();};
             feed=N<ListBox>("Feed");
+            InitializeCopyFeedback();
             feed.LayoutUpdated+=delegate{PreviewVisibility();SyncCards();};
             feed.IsVisibleChanged+=delegate{PreviewVisibility();};
             feed.AddHandler(Button.ClickEvent,new RoutedEventHandler(CopyClick));
@@ -216,7 +217,7 @@ namespace XClip
             return IntPtr.Zero;
         }
 
-        internal void Open(bool center,bool config)
+        internal void Open(bool fromLauncher,bool config)
         {
             if(exiting || erasing || copying) return;
             ClosePicture();
@@ -224,28 +225,38 @@ namespace XClip
             CloseRowMenu();
             UpdateTheme();
             if(!window.IsActive) target=Desktop.Target(out targetPid);
-            if(center || config || !window.IsActive && settings) target=IntPtr.Zero;
+            if(fromLauncher || config || !window.IsActive && settings) target=IntPtr.Zero;
+            var pointer=Forms.Cursor.Position;
+            rail.GuardOpening(pointer,Dpi);
             if(!window.IsVisible) {
                 epoch++;
-                PositionPanel(center);
+                PositionPanel(pointer);
                 window.Show();
-                PositionPanel(center);
+                PositionPanel(pointer);
+                rail.GuardOpening(pointer,Dpi);
             }
             window.Activate();Desktop.SetForegroundWindow(hwnd);
             if(!confirming) {
                 Config(config);
                 if(!config && !cleaning){
                     Filter(0);
-                    feed.SelectedIndex=-1;
-                    if(filtered.Count!=0)feed.ScrollIntoView(filtered[0]);
+                    ShowFirstRecord();
                 }
             }
             if(pending!=null) {var text=pending;pending=null; Notify(text);}
+        }
+        void ShowFirstRecord(){
+            ResetTimeline();
+            feed.SelectedIndex=-1;
+            if(filtered.Count!=0)feed.ScrollIntoView(filtered[0]);
+            // ScrollIntoView alone can leave part of the first card clipped.
+            if(scroller!=null)scroller.ScrollToTop();
         }
         void Hide()
         {
             if(exiting || erasing || hiding) return;
             hiding=true;
+            ClearCopyFeedback(false);
             CancelImageClick();
             ClosePicture();
             CancelBrowse(true);
@@ -328,6 +339,7 @@ namespace XClip
         {
             if(exiting)return;
             exiting=true;
+            ClearCopyFeedback(false);
             systemTheme.Dispose();
             StopIconRefresh();
             CancelImageClick();ClosePicture();
