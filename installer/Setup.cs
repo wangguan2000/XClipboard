@@ -17,8 +17,8 @@ using XClip;
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly: AssemblyTitle("X剪贴板 安装程序")]
 [assembly: AssemblyProduct("X剪贴板")]
-[assembly: AssemblyVersion("1.4.3.0")]
-[assembly: AssemblyFileVersion("1.4.3.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 
 namespace XClipSetup
 {
@@ -253,7 +253,7 @@ namespace XClipSetup
         static void Register(byte[] payload, byte[] setup)
         {
             var values = new Dictionary<string, object> {
-                { "DisplayName", Name }, { "DisplayVersion", "1.4.3" }, { "InstallLocation", Root },
+                { "DisplayName", Name }, { "DisplayVersion", "1.5.0" }, { "InstallLocation", Root },
                 { "DisplayIcon", "\"" + AppFile + "\",0" },
                 { "UninstallString", "\"" + Uninstaller + "\" --uninstall" },
                 { "NoModify", 1 }, { "NoRepair", 1 },
@@ -505,7 +505,7 @@ namespace XClipSetup
                     : (removing
                        ? T("将移除程序、快捷方式和安装版的自启项。", "Removes the app, shortcuts and startup entry.",
                            "アプリ、ショートカット、自動起動の設定を削除します。", "앱, 바로 가기 및 시작 프로그램 항목을 제거합니다.")
-                       : "1.4.3   ·   " + T("仅为当前用户安装", "For this user only", "現在のユーザーのみ", "현재 사용자만"));
+                       : "1.5.0   ·   " + T("仅为当前用户安装", "For this user only", "現在のユーザーのみ", "현재 사용자만"));
                 caption.Text = removing
                     ? T("保留历史记录和设置", "History and settings retained", "履歴と設定の保存先", "기록 및 설정 유지")
                     : T("安装位置", "Installation folder", "インストール先", "설치 위치");
@@ -524,6 +524,7 @@ namespace XClipSetup
                 choice.Checked += delegate { language = index; refresh(); };
             }
             refresh();
+            GlassMotion.Attach((Grid)dialog.FindName("LanguageGlass"),"Chosen");
             back.Click += delegate { dialog.Close(); };
             action.Click += delegate
             {
@@ -578,7 +579,7 @@ namespace XClipSetup
     <ControlTemplate.Triggers>
      <Trigger Property='IsMouseOver' Value='True'><Setter TargetName='Bg' Property='Background' Value='{DynamicResource AccentHover}'/></Trigger>
      <Trigger Property='IsChecked' Value='True'>
-      <Setter TargetName='Bg' Property='Background' Value='{DynamicResource Chosen}'/>
+      <Setter TargetName='Bg' Property='Background' Value='Transparent'/>
       <Setter Property='Foreground' Value='{DynamicResource Accent}'/>
       <Setter Property='FontWeight' Value='SemiBold'/>
      </Trigger>
@@ -610,12 +611,12 @@ namespace XClipSetup
    </StackPanel>
   </DockPanel>
   <Border Background='{DynamicResource ButtonFill}' CornerRadius='10' Padding='3' Margin='0,18,0,0'>
-   <UniformGrid Columns='4' Height='28'>
+   <Grid Name='LanguageGlass'><UniformGrid Columns='4' Height='28'>
     <RadioButton x:Name='Lang0' Content='中文' FontFamily='Microsoft YaHei UI'/>
     <RadioButton x:Name='Lang1' Content='English' FontFamily='Segoe UI'/>
     <RadioButton x:Name='Lang2' Content='日本語' FontFamily='Yu Gothic UI, Meiryo'/>
     <RadioButton x:Name='Lang3' Content='한국어' FontFamily='Malgun Gothic'/>
-   </UniformGrid>
+   </UniformGrid></Grid>
   </Border>
   <Border Background='{DynamicResource Card}' BorderBrush='{DynamicResource Border}' BorderThickness='1' CornerRadius='12' Padding='15,12' Margin='0,14,0,0'>
    <StackPanel>

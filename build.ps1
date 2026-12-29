@@ -1,11 +1,11 @@
-param([switch]$Test,[switch]$WindowTest,[switch]$Preview)
+param([switch]$Test,[switch]$WindowTest,[switch]$Preview,[switch]$GlassPreview)
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
     . .\refs.ps1
     New-Item -ItemType Directory -Path '.\bin' -Force | Out-Null
     $flags = $refs + @('/utf8output','/warnaserror+','/win32manifest:app.manifest','/win32icon:art\G1.ico')
-    $theme = @('src\SystemTheme.cs','src\Accent.cs','src\ThemeIcon.cs','src\ShellIcons.cs')
+    $theme = @('src\SystemTheme.cs','src\Accent.cs','src\ThemeIcon.cs','src\ShellIcons.cs','src\GlassMotion.cs')
     # Pack only the static markup. No external tools or executable packers.
     $markup = [IO.File]::ReadAllBytes((Resolve-Path 'src\Panel.xaml').Path)
     $raw = [IO.File]::Create((Join-Path $PSScriptRoot 'bin\Panel.xaml.gz'))
@@ -87,14 +87,15 @@ try {
             if ($LASTEXITCODE -ne 0) {throw 'Setup tests failed'}
         } finally {Pop-Location}
     }
-    if ($Preview) {
-        & $csc @ui /define:RENDER_PREVIEW /main:XClip.Panel /out:bin\NavigationPreview.exe src\*.cs art\NavigationPreview.cs art\PicturePreview.cs art\ThemePreview.cs art\Gif.cs
+    if ($Preview -or $GlassPreview) {
+        & $csc @ui /define:RENDER_PREVIEW /main:XClip.Panel /out:bin\NavigationPreview.exe src\*.cs art\NavigationPreview.cs art\PicturePreview.cs art\ThemePreview.cs art\GlassPreview.cs art\Gif.cs
         if ($LASTEXITCODE -ne 0) {throw 'Preview compilation failed'}
-        & .\bin\NavigationPreview.exe
+        if ($GlassPreview) { & .\bin\NavigationPreview.exe --glass-only }
+        else { & .\bin\NavigationPreview.exe }
         if ($LASTEXITCODE -ne 0) {throw 'Preview export failed'}
     }
     if ($WindowTest) {
-        & $csc @ui /main:XClip.Panel /out:bin\WindowTests.exe src\*.cs tests\WindowTests.cs tests\TextChecks.cs
+        & $csc @ui /main:XClip.Panel /out:bin\WindowTests.exe src\*.cs tests\WindowTests.cs tests\GlassTests.cs tests\TextChecks.cs
         if ($LASTEXITCODE -ne 0) {throw 'Window test compilation failed'}
         & .\bin\WindowTests.exe
         if ($LASTEXITCODE -ne 0) {throw 'Window tests failed'}

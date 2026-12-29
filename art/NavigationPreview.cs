@@ -15,7 +15,7 @@ using System.Windows.Media.Imaging;
 namespace XClip {
  internal sealed partial class Panel {
   static bool english;
-  static string Output { get { return Path.GetFullPath(english ? @"bin\preview143-en" : @"bin\preview143"); } }
+  static string Output { get { return Path.GetFullPath(english ? @"bin\preview150-en" : @"bin\preview150"); } }
   static string SearchTerm { get { return english ? "coast" : "海岸"; } }
   static Color C(string hex){return (Color)ColorConverter.ConvertFromString("#"+hex);}
   static Brush Solid(string hex){return new SolidColorBrush(C(hex));}
@@ -250,7 +250,7 @@ namespace XClip {
       dc.DrawRectangle(Grad("E0EBFB","F0F2FA",25),null,new Rect(0,0,1312,692));
       dc.DrawImage(window.Icon,new Rect(45,26,36,36));
       Label(dc,Strings.T("X剪贴板"),91,24,25,"192B45",true);
-      Label(dc,"1.4.3",english?259:210,33,15,"506785",false);
+      Label(dc,"1.5.0",english?259:210,33,15,"506785",false);
       Label(dc,english ? "Ctrl + F  Search     /     Esc  Clear" : "Ctrl + F  搜索     /     Esc  清空搜索",1006,33,16,"486185",false);
       BitmapSource[] shots={found,popup,cleanup};
       string[] titles=english
@@ -276,9 +276,12 @@ namespace XClip {
           panel.readAccent=()=>Accent.Rgb(0x0078D4);
           if(english)panel.N<RadioButton>("English").IsChecked=true;
           await panel.Samples();
-          if(!args.Contains("--pictures-only"))await panel.ThemeDemo(!args.Contains("--still"));
-          if(!args.Contains("--themes-only"))await panel.PictureDemo(!args.Contains("--still"));
-          if(!args.Contains("--pictures-only") && !args.Contains("--themes-only")){
+          if(args.Contains("--glass-only"))await panel.GlassDemo();
+          else {
+            if(!args.Contains("--pictures-only"))await panel.ThemeDemo(!args.Contains("--still"));
+            if(!args.Contains("--themes-only"))await panel.PictureDemo(!args.Contains("--still"));
+          }
+          if(!args.Contains("--glass-only") && !args.Contains("--pictures-only") && !args.Contains("--themes-only")){
             if(!args.Contains("--still"))await panel.Animate();
             await panel.Showcase();
           }

@@ -226,7 +226,7 @@ namespace XClip {
     await Task.Delay(250);
     Console.WriteLine("live "+live.Count);
     Verify(live.Count>0 && live.Count<13,"bounded realization");
-    await CheckWindowSize();await CheckMotion();await CheckSearchWindow();
+    await CheckGlass();await CheckWindowSize();await CheckMotion();await CheckSearchWindow();
     feed.ScrollIntoView(rows[101]);window.UpdateLayout();
     await Within(()=>rows[101].Preview!="" && rows[0].Preview=="","scroll loads new rows and releases old");
     for(int i=0;i<100;i+=7){feed.ScrollIntoView(rows[i]);window.UpdateLayout();await Task.Delay(95);if(live.Count>12)throw new Exception("preview leak");}

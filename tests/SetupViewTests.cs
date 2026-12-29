@@ -36,6 +36,11 @@ class SetupViewTests
                     panel.UpdateLayout();
                     TextChecks.Tree(panel,"setup "+lang+" dark="+mode+" removing="+removal);
                     var choice=(RadioButton)dialog.FindName("Lang"+lang);
+                    var glass=(GlassMotion)((Grid)dialog.FindName("LanguageGlass")).Children[0];
+                    if(glass.IsHitTestVisible || glass.Current.Width<60 ||
+                       Math.Abs(glass.Current.Width-choice.ActualWidth)>.01 ||
+                       Math.Abs(glass.Current.X-choice.TranslatePoint(new Point(),glass).X)>.01)
+                        throw new Exception("Installer language lens is misaligned");
                     var primary=(Button)dialog.FindName("Confirm");
                     if(previous==dialog.Icon || ((Image)dialog.FindName("Logo")).Source!=dialog.Icon ||
                        ((SolidColorBrush)choice.Foreground).Color!=scheme.Ink ||
@@ -43,7 +48,7 @@ class SetupViewTests
                         throw new Exception("Themed installer icon, language or action did not update");
                     if(!removal && ((SolidColorBrush)((Border)option.Template.FindName("Box",option)).Background).Color!=scheme.Toggle)
                         throw new Exception("Themed checkbox missing");
-                    if(!removal && !((TextBlock)dialog.FindName("Hint")).Text.StartsWith("1.4.3"))
+                    if(!removal && !((TextBlock)dialog.FindName("Hint")).Text.StartsWith("1.5.0"))
                         throw new Exception("Installer version missing");
                     if(!removal && dialog.Title!=titles[lang])throw new Exception("Incorrect title");
                     var errorBox=(ScrollViewer)dialog.FindName("ErrorBox");
@@ -79,6 +84,7 @@ class SetupViewTests
         }
         app.Shutdown();
         Console.WriteLine("PASS installer and uninstaller layouts across all four languages in light and dark modes");
+        Console.WriteLine("PASS installer glass follows the exact language button bounds");
         Console.WriteLine("PASS live accent repaints setup icons, checkbox and controls, keeping uninstall red");
     }
 }

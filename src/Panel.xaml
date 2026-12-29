@@ -50,8 +50,7 @@
      <ControlTemplate.Triggers>
       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="{DynamicResource SegHover}"/></Trigger>
       <Trigger Property="IsChecked" Value="True">
-       <Setter TargetName="Tile" Property="Background" Value="{DynamicResource SegOn}"/>
-       <Setter TargetName="Tile" Property="Effect"><Setter.Value><DropShadowEffect BlurRadius="5" Direction="270" ShadowDepth="1" Opacity="0.16" Color="#39506C"/></Setter.Value></Setter>
+       <Setter TargetName="Tile" Property="Background" Value="Transparent"/>
        <Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="FontWeight" Value="DemiBold"/>
       </Trigger>
      </ControlTemplate.Triggers>
@@ -70,15 +69,9 @@
    <Setter Property="Cursor" Value="Hand"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalAlignment" Value="Right"/>
    <Setter Property="Template"><Setter.Value>
     <ControlTemplate TargetType="CheckBox">
-     <Border x:Name="Rail" Height="23" Width="39" CornerRadius="12" Background="{DynamicResource ToggleOff}">
-      <Border x:Name="Knob" Width="19" Height="19" Background="White" CornerRadius="10" Margin="2" HorizontalAlignment="Left">
-       <Border.Effect><DropShadowEffect BlurRadius="3" Direction="270" ShadowDepth="1" Opacity="0.18"/></Border.Effect>
-      </Border>
-     </Border>
-     <ControlTemplate.Triggers>
-      <Trigger Property="IsChecked" Value="True"><Setter TargetName="Rail" Property="Background" Value="{DynamicResource ToggleOn}"/><Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/></Trigger>
-      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Rail" Property="Opacity" Value="0.86"/></Trigger>
-     </ControlTemplate.Triggers>
+     <Grid Width="39" Height="23" Background="Transparent">
+      <ContentPresenter/>
+     </Grid>
     </ControlTemplate>
    </Setter.Value></Setter>
   </Style>
@@ -245,11 +238,11 @@
     <Grid x:Name="History" Grid.Row="1">
      <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition Height="43"/><RowDefinition Height="*"/><RowDefinition Height="49"/></Grid.RowDefinitions>
      <Border Margin="14,0" Background="{DynamicResource SegBar}" Padding="3" CornerRadius="11">
-      <UniformGrid Columns="3">
+      <Grid Name="FilterGlass"><UniformGrid Columns="3">
        <RadioButton Style="{StaticResource Segment}" x:Name="All" GroupName="Filter" Content="{DynamicResource UiAll}" IsChecked="True"/>
        <RadioButton Style="{StaticResource Segment}" x:Name="TextTab" GroupName="Filter" Content="{DynamicResource UiText}"/>
        <RadioButton Style="{StaticResource Segment}" x:Name="ImageTab" GroupName="Filter" Content="{DynamicResource UiImage}"/>
-      </UniformGrid>
+      </UniformGrid></Grid>
      </Border>
      <Border Name="SearchBar" Grid.Row="1" Margin="14,9,14,0" CornerRadius="10" BorderThickness="1">
       <Border.Style>
@@ -357,25 +350,25 @@
          <Ellipse Name="AccentDot" Width="11" Height="11" Fill="{DynamicResource SystemAccent}" Stroke="{DynamicResource SelectedEdge}" StrokeThickness=".75" Margin="6,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource UiAccentTip}"/>
         </StackPanel>
         <Border Style="{StaticResource SelectorBar}">
-         <Grid>
+         <Grid Name="ModeGlass"><Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1.55*"/></Grid.ColumnDefinitions>
           <RadioButton Name="Light" GroupName="Appearance" Content="{DynamicResource UiLight}" Style="{StaticResource Choice}" Grid.Column="0"/>
           <RadioButton Name="Dark" GroupName="Appearance" Content="{DynamicResource UiDark}" Style="{StaticResource Choice}" Grid.Column="1"/>
           <RadioButton Name="SystemMode" ToolTip="{DynamicResource UiSystemTip}" GroupName="Appearance" Content="{DynamicResource UiSystem}" Style="{StaticResource Choice}" Grid.Column="2"/>
-         </Grid>
+         </Grid></Grid>
         </Border>
        </Grid>
        <Border Background="{DynamicResource Divider}" Height="1"/>
        <Grid Height="44">
         <TextBlock Text="{DynamicResource UiLanguage}" VerticalAlignment="Center" FontWeight="Medium"/>
         <Border Style="{StaticResource SelectorBar}">
-         <Grid>
+         <Grid Name="LanguageGlass"><Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="0.9*"/><ColumnDefinition Width="1.13*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
           <RadioButton Name="Chinese" GroupName="Language" Content="中文" FontFamily="Microsoft YaHei UI" Style="{StaticResource Choice}" Grid.Column="0"/>
           <RadioButton Name="English" GroupName="Language" Content="English" FontFamily="Segoe UI" Style="{StaticResource Choice}" Grid.Column="1"/>
           <RadioButton Name="Japanese" GroupName="Language" Content="日本語" FontFamily="Yu Gothic UI, Meiryo" Style="{StaticResource Choice}" Grid.Column="2"/>
           <RadioButton Name="Korean" GroupName="Language" Content="한국어" FontFamily="Malgun Gothic" Style="{StaticResource Choice}" Grid.Column="3"/>
-         </Grid>
+         </Grid></Grid>
         </Border>
        </Grid>
       </StackPanel>
@@ -391,12 +384,12 @@
         <TextBlock Text="{DynamicResource UiTakeover}"/>
         <TextBlock Text="{DynamicResource UiWhileRunning}" Style="{StaticResource Sub}" Margin="0,4,0,0"/>
        </StackPanel>
-       <CheckBox Name="WinV" Style="{StaticResource Switch}"/>
+       <CheckBox Name="WinV" AutomationProperties.Name="{DynamicResource UiTakeover}" Style="{StaticResource Switch}"/>
       </Grid>
        <Border Background="{DynamicResource Divider}" Height="1"/>
-      <Grid Height="38"><TextBlock Text="{DynamicResource UiStartup}" VerticalAlignment="Center"/><CheckBox Name="Startup" Style="{StaticResource Switch}"/></Grid>
+      <Grid Height="38"><TextBlock Text="{DynamicResource UiStartup}" VerticalAlignment="Center"/><CheckBox Name="Startup" AutomationProperties.Name="{DynamicResource UiStartup}" Style="{StaticResource Switch}"/></Grid>
       <Border Background="{DynamicResource Divider}" Height="1"/>
-      <Grid Height="38"><TextBlock Text="{DynamicResource UiPaste}" VerticalAlignment="Center"/><CheckBox Name="Paste" Style="{StaticResource Switch}"/></Grid>
+      <Grid Height="38"><TextBlock Text="{DynamicResource UiPaste}" VerticalAlignment="Center"/><CheckBox Name="Paste" AutomationProperties.Name="{DynamicResource UiPaste}" Style="{StaticResource Switch}"/></Grid>
      </StackPanel></Border>
      <Border Style="{StaticResource Group}" Margin="0,9,0,0">
       <StackPanel>

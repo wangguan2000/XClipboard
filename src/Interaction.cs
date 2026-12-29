@@ -253,14 +253,14 @@ namespace XClip
             settings=enable;
             StopRecording(); Dismiss();
             Show("History",!enable);Show("Brand",!enable);Show("Settings",!enable);
-            Show("Config",enable);Show("ConfigHeader",enable);
             if(enable){
                 if(hotkeys!=null && !hotkeys.Active)Notify(Strings.T("{0} 不可用，请单击更换快捷键",prefs.Shortcut));
                 N<CheckBox>("WinV").IsChecked=hotkeys!=null ? hotkeys.WinV:prefs.WinV;
                 N<CheckBox>("Paste").IsChecked=prefs.AutoPaste;
                 try{N<CheckBox>("Startup").IsChecked=Options.Startup;}catch(Exception){Notify("无法读取开机自启状态");}
-                UpdateSize();UpdateFooter();
             }
+            Show("Config",enable);Show("ConfigHeader",enable);
+            if(enable){UpdateSize();UpdateFooter();}
         }
         async void UpdateSize(){
             int ticket=++sizeToken;
