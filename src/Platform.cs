@@ -15,13 +15,13 @@ namespace XClip
     internal sealed class Options
     {
         internal int Mods = 3, KeyCode = 0x56; // Ctrl + Alt + V
-        internal bool WinV, AutoPaste = true;
+        internal bool WinV, AutoPaste = true, Flat;
         internal int Appearance = 2; // Light, dark, Windows app mode
         internal int Language = 0;   // Chinese, English, Japanese, Korean
         internal static readonly string Executable = Assembly.GetExecutingAssembly().Location;
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         static string Command { get { return "\"" + Executable + "\" --startup"; } }
-        readonly string path;
+        readonly string path,stylePath;
 
         internal static string DataFolder()
         {
@@ -43,12 +43,20 @@ namespace XClip
         internal Options(string home)
         {
             path = Path.Combine(home,"preferences.dat");
+            // Keep the seven-byte preferences file usable by older portable releases.
+            stylePath=Path.Combine(home,"display.style");
+            try {
+                var style=new FileInfo(stylePath);
+                if(style.Exists && style.Length==1 && (style.Attributes & FileAttributes.ReparsePoint)==0){
+                    using(var input=File.OpenRead(stylePath))Flat=input.ReadByte()==1;
+                }
+            } catch (IOException) { } catch (UnauthorizedAccessException) { }
             try {
                 var info = new FileInfo(path);
                 if (!info.Exists || (info.Length != 5 && info.Length != 7) ||
                     (info.Attributes & FileAttributes.ReparsePoint)!=0) return;
                 byte[] bytes = File.ReadAllBytes(path);
-                // Keep the original five-byte settings readable without writing on startup.
+                // Read older preferences without rewriting them on startup.
                 if (!(bytes.Length == 5 && bytes[0] == 1) &&
                     !(bytes.Length == 7 && bytes[0] == 2)) return;
                 if (!Valid(bytes[1],bytes[2]) || bytes[3] > 1 || bytes[4] > 1) return;
@@ -62,14 +70,20 @@ namespace XClip
             } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
 
-        internal bool Save()
+        internal bool SaveStyle(){
+            return WriteSettings(stylePath,new byte[]{(byte)(Flat?1:0)});
+        }
+        internal bool Save(){
+            if (!Valid(Mods,KeyCode) || Appearance < 0 || Appearance > 2 ||
+                Language < 0 || Language > 3) return false;
+            return WriteSettings(path,new byte[]{2,(byte)Mods,(byte)KeyCode,
+                (byte)(WinV?1:0),(byte)(AutoPaste?1:0),(byte)Appearance,(byte)Language});
+        }
+        static bool WriteSettings(string path,byte[] data)
         {
             string stage = path+"."+Guid.NewGuid().ToString("N")+".tmp";
             try {
-                if (!Valid(Mods,KeyCode) || Appearance < 0 || Appearance > 2 ||
-                    Language < 0 || Language > 3) return false;
-                File.WriteAllBytes(stage,new byte[]{2,(byte)Mods,(byte)KeyCode,
-                    (byte)(WinV?1:0),(byte)(AutoPaste?1:0),(byte)Appearance,(byte)Language});
+                File.WriteAllBytes(stage,data);
                 if (File.Exists(path)) File.Replace(stage,path,null); else File.Move(stage,path);
                 return true;
             } catch (Exception) { try { File.Delete(stage); } catch (Exception) { } return false; }

@@ -58,7 +58,17 @@ namespace XClip
             VerifyLanding("FilterGlass","All");
             Config(true);window.UpdateLayout();await Task.Delay(30);
             VerifyLanding("ModeGlass","SystemMode");
+            VerifyLanding("StyleGlass","Liquid");
             VerifyLanding("LanguageGlass","Chinese");
+            N<RadioButton>("Flat").IsChecked=true;window.UpdateLayout();
+            var paste=N<CheckBox>("Paste");
+            bool? oldValue=paste.IsChecked;
+            paste.IsChecked=oldValue!=true;
+            Verify(!Lens("StyleGlass").HasAnimatedProperties && !((GlassMotion)paste.Content).HasAnimatedProperties,
+                "flat mode stops glass clocks");
+            paste.IsChecked=oldValue;
+            N<RadioButton>("Liquid").IsChecked=true;window.UpdateLayout();
+            VerifyLanding("StyleGlass","Liquid");
             Verify(!Lens("ModeGlass").IsHitTestVisible && !Lens("LanguageGlass").IsHitTestVisible,
                 "glass leaves buttons available to input");
             foreach(string name in new[]{"WinV","Startup","Paste"}){

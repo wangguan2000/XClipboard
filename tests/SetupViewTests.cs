@@ -48,7 +48,7 @@ class SetupViewTests
                         throw new Exception("Themed installer icon, language or action did not update");
                     if(!removal && ((SolidColorBrush)((Border)option.Template.FindName("Box",option)).Background).Color!=scheme.Toggle)
                         throw new Exception("Themed checkbox missing");
-                    if(!removal && !((TextBlock)dialog.FindName("Hint")).Text.StartsWith("1.5.3"))
+                    if(!removal && !((TextBlock)dialog.FindName("Hint")).Text.StartsWith("1.5.4"))
                         throw new Exception("Installer version missing");
                     if(!removal && dialog.Title!=titles[lang])throw new Exception("Incorrect title");
                     var errorBox=(ScrollViewer)dialog.FindName("ErrorBox");

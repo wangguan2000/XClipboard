@@ -135,7 +135,7 @@ static class Simulation
             Check(File.Exists(desk) && notices.Count==2 && notices[menu]==0x2000 && notices[desk]==2,
                 "upgrade creates and announces a previously absent desktop shortcut");
             var registration=user.OpenSubKey(key);
-            Check((string)registration.GetValue("DisplayVersion")=="1.5.3","display version");
+            Check((string)registration.GetValue("DisplayVersion")=="1.5.4","display version");
             // Optional fixture paths point to earlier exported binaries. They are
             // copied to the isolated installation and never executed.
             foreach(string dir in previousBuilds){
@@ -150,7 +150,7 @@ static class Simulation
                 Apply(false,true);
                 registration=user.OpenSubKey(key);
                 Check(AssemblyName.GetAssemblyName(file).Version==new Version(1,4,3,0) &&
-                    (string)registration.GetValue("DisplayVersion")=="1.5.3" && File.ReadAllText(history)=="synthetic",
+                    (string)registration.GetValue("DisplayVersion")=="1.5.4" && File.ReadAllText(history)=="synthetic",
                     "isolated upgrade from "+version);
             }
             var run = user.CreateSubKey(startup);

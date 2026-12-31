@@ -22,20 +22,30 @@ internal static class ThemeTests
             prefs = new Options(home);
             Check(prefs.Appearance == 2 && prefs.Language == 0 && prefs.WinV && !prefs.AutoPaste &&
                 prefs.Shortcut == "Ctrl + Shift + K" && File.ReadAllBytes(path).Length == 5, "read v1 without rewriting");
+            File.WriteAllBytes(path,new byte[]{2,6,75,1,0,1,3});
+            prefs=new Options(home);
+            Check(!prefs.Flat && prefs.Appearance==1 && prefs.Language==3 && prefs.WinV && !prefs.AutoPaste &&
+                File.ReadAllBytes(path).Length==7,"legacy settings keep glass and are not rewritten");
+            for (int style=0;style<2;style++)
             for (int mode=0; mode<3; ++mode) {
                 for (int lang=0; lang<4; ++lang) {
                     prefs.Appearance = mode;
                     prefs.Language = lang;
-                    if (!prefs.Save()) throw new Exception("save v2");
+                    prefs.Flat=style==1;
+                    if (!prefs.Save() || !prefs.SaveStyle()) throw new Exception("save preferences and style");
                     prefs = new Options(home);
-                    if (prefs.Appearance != mode || prefs.Language != lang ||
+                    if (prefs.Appearance != mode || prefs.Language != lang || prefs.Flat!=(style==1) ||
                         prefs.Shortcut != "Ctrl + Shift + K" || !prefs.WinV || prefs.AutoPaste)
-                        throw new Exception("v2 round trip");
+                        throw new Exception("style round trip");
                 }
             }
-            Check(Directory.GetFiles(home).Length == 1 && File.ReadAllBytes(path).Length == 7, "all 12 theme-language combinations");
+            Check(Directory.GetFiles(home).Length == 2 && File.ReadAllBytes(path).Length == 7, "all 24 style-theme-language combinations");
             prefs.Language = -1;
             Check(!prefs.Save() && new Options(home).Language == 3, "invalid selection preserves previous file");
+            File.WriteAllBytes(Path.Combine(home,"display.style"),new byte[]{9});
+            File.WriteAllBytes(path,new byte[]{2,6,75,1,0,1,2});
+            prefs=new Options(home);
+            Check(!prefs.Flat && prefs.Appearance==1 && prefs.Language==2 && prefs.WinV,"invalid style falls back independently");
             File.WriteAllBytes(path, new byte[]{2,6,75,1,0,9,3});
             prefs = new Options(home);
             Check(prefs.Appearance == 2 && prefs.Language == 3, "invalid theme falls back independently");
@@ -61,6 +71,7 @@ internal static class ThemeTests
             }
             Check(true, "system light to dark to light and fixed modes");
         } finally {
+            File.Delete(Path.Combine(home,"display.style"));
             File.Delete(path);
             Directory.Delete(home);
         }

@@ -159,7 +159,7 @@ namespace XClip
                 cardTextSize=size;
                 window.Resources["CardTextSize"]=size;
             }
-            double r=Math.Min(32,21*z);
+            double r=Math.Min(36,(prefs.Flat?26:21)*z);
             shadow.CornerRadius=surface.CornerRadius=new CornerRadius(r);
             if(viewing!=null)MeasurePicture();
         }

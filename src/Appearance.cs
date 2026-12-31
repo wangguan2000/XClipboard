@@ -63,6 +63,7 @@ namespace XClip
             readAccent=systemTheme.Accent;
             N<RadioButton>(modes[prefs.Appearance]).IsChecked=true;
             N<RadioButton>(languages[prefs.Language]).IsChecked=true;
+            SetupDisplayStyle();
             for(int i=0;i<modes.Length;i++){
                 int k=i;
                 N<RadioButton>(modes[k]).Checked+=delegate{
@@ -103,24 +104,25 @@ namespace XClip
             ApplyPalette(night,readAccent());
         }
         void ApplyPalette(bool night,Color color){
-            if(dark==night && accent!=null && accent.Source==color)return;
-            bool modeChanged=dark!=night;
+            bool modeChanged=dark!=night || appliedFlat!=prefs.Flat;
+            if(!modeChanged && accent!=null && accent.Source==color)return;
             dark=night;
             accent=new Accent(color,night);
-            accent.Apply(window.Resources);
             ApplyBrandIcon();
             ApplyTrayColors();
+            if(!modeChanged && prefs.Flat)return;
+            var controls=prefs.Flat?new Accent(Accent.Rgb(0x1668EC),night):accent;
+            controls.Apply(window.Resources);
+            window.Resources["CheckedInk"]=prefs.Flat?Brushes.White:window.Resources["Accent"];
+            window.Resources["PinFill"]=prefs.Flat?Brushes.Transparent:window.Resources["Accent"];
+            window.Resources["PinStroke"]=prefs.Flat?Accent.Brush(Accent.Rgb(night?0xF6BB60:0xA8670C)):window.Resources["Accent"];
             if(rail!=null)rail.InvalidateVisual();
             if(!modeChanged)return;
             for(int i=0;i<palette.GetLength(0);i++){
                 var b=new SolidColorBrush(ColorOf(palette[i,night?2:1]));
                 b.Freeze();window.Resources[palette[i,0]]=b;
             }
-            var gradient=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(.25,1)};
-            gradient.GradientStops.Add(new GradientStop(ColorOf(night?"20242C":"FAFCFF"),0));
-            gradient.GradientStops.Add(new GradientStop(ColorOf(night?"191C23":"F1F4F9"),.66));
-            gradient.GradientStops.Add(new GradientStop(ColorOf(night?"1B1F27":"F6F8FC"),1));
-            gradient.Freeze();window.Resources["SurfaceFill"]=gradient;
+            ApplyDisplayStyle(night);
             var tipStyle=new Style(typeof(ToolTip));
             // Tooltips are hosted in a separate popup outside the panel's visual tree.
             tipStyle.Setters.Add(new Setter(TextOptions.TextFormattingModeProperty,TextFormattingMode.Ideal));
@@ -166,11 +168,14 @@ namespace XClip
             window.Resources["UiPrivacy"]=Strings.T("仅保存在本机，使用当前 Windows 账户加密");
             window.Resources["UiErase"]=Strings.T("确认删除");
             window.Resources["UiAppearance"]=Strings.T("外观");
+            window.Resources["UiDisplayStyle"]=Strings.T("显示风格");
+            window.Resources["UiLiquid"]=Strings.T("液态玻璃");
+            window.Resources["UiFlat"]=Strings.T("扁平化");
             window.Resources["UiLanguage"]=Strings.T("语言");
             window.Resources["UiLight"]=Strings.T("明");
             window.Resources["UiDark"]=Strings.T("暗");
             window.Resources["UiSystem"]=Strings.T("跟随系统");
-            window.Resources["UiAccentTip"]=Strings.T("图标和界面颜色随 Windows 强调色变化");
+            UpdateAccentTip();
             window.Resources["UiSystemTip"]=Strings.T("同时跟随 Windows 的应用明暗模式");
             window.Resources["UiDelete"]=Strings.T("删除");
             window.Resources["UiSearch"]=Strings.T("搜索文本和图片中的文字");

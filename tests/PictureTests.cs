@@ -184,7 +184,9 @@ namespace XClip {
             Assert(N<Button>("PictureFit").IsEnabled && N<Button>("PictureCopy").IsEnabled && pictureStage.ActualWidth>300 &&
                 N<Grid>("PictureView").ActualHeight>=490,"all picture tools available at minimum size "+i);
             ClosePicture();
-            Config(true);Shot("settings-"+i,344,450);
+            Config(true);
+            N<RadioButton>(i%2==0?"Flat":"Liquid").IsChecked=true;
+            Shot("settings-"+i,344,450);
             TextChecks.Tree(N<Grid>("ProjectFooter"),"project footer "+i);
             var motto=N<TextBlock>("Motto");var footer=N<Grid>("ProjectFooter");
             Assert(motto.Text=="DON'T PANIC   别慌" && motto.TranslatePoint(new Point(0,motto.ActualHeight),contentArea).Y<contentArea.ActualHeight &&

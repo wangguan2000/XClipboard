@@ -98,6 +98,25 @@ namespace XClip
             ResizeContent(frameHost.ActualWidth,frameHost.ActualHeight);
             frameHost.UpdateLayout();
         }
+        void CheckCapsules(string name)
+        {
+            var host=N<Grid>(name);
+            var track=(Border)host.Parent;
+            var group=(System.Windows.Controls.Primitives.UniformGrid)host.Children[1];
+            double gap=track.Padding.Left;
+            double width=(track.ActualWidth-2*gap)/group.Columns;
+            if(gap<=0 || Math.Abs(track.ActualHeight/2-track.CornerRadius.TopLeft)>.01)
+                throw new Exception("Invalid selector track "+name);
+            for(int i=0;i<group.Children.Count;i++){
+                var radio=(RadioButton)group.Children[i];
+                var tile=(Border)radio.Template.FindName("Tile",radio);
+                var pos=tile.TranslatePoint(new Point(),track);
+                if(Math.Abs(pos.X-gap-i*width)>.01 || Math.Abs(pos.Y-gap)>.01 ||
+                   Math.Abs(width-tile.ActualWidth)>.01 || Math.Abs(track.ActualHeight-2*gap-tile.ActualHeight)>.01 ||
+                   Math.Abs(tile.ActualHeight/2-tile.CornerRadius.TopLeft)>.01)
+                    throw new Exception("Uneven capsule "+radio.Name+" at "+pos+" size "+tile.RenderSize);
+            }
+        }
         void CheckSpacing()
         {
             Config(true);
@@ -107,15 +126,26 @@ namespace XClip
                     VisualTreeHelper.SetRootDpi(frameHost,new DpiScale(dpi,dpi));
                     foreach(var size in new[]{new Size(344,450),new Size(404,530),new Size(586,722)}){
                         ArrangeAccent(size);
+                        if(prefs.Flat){
+                            CheckCapsules("ModeGlass");
+                            CheckCapsules("StyleGlass");
+                            CheckCapsules("LanguageGlass");
+                        }
                         var dot=N<Ellipse>("AccentDot");
                         double end=dot.TranslatePoint(new Point(dot.ActualWidth,0),N<RadioButton>("Light")).X;
-                        if(end > -5 || dot.ActualWidth<10 || ((SolidColorBrush)dot.Fill).Color!=accent.Source)
+                        var expected=prefs.Flat?Accent.Rgb(0x1668EC):accent.Source;
+                        if(end > -5 || dot.ActualWidth<10 || ((SolidColorBrush)dot.Fill).Color!=expected)
                             throw new Exception("Appearance swatch overlap "+language+" "+dpi+" "+size+" "+end);
                         if(String.IsNullOrEmpty(((StackPanel)dot.Parent).ToolTip as string))throw new Exception("Missing swatch tip");
+                        var label=N<TextBlock>("StyleLabel");
+                        var motto=N<TextBlock>("Motto");
+                        if(label.TranslatePoint(new Point(label.ActualWidth,0),N<RadioButton>("Liquid")).X>-4 ||
+                           motto.TranslatePoint(new Point(0,motto.ActualHeight),contentArea).Y>contentArea.ActualHeight)
+                            throw new Exception("Style row or footer overflow "+language+" "+dpi+" "+size);
                     }
                 }
             }
-            Check(true,"swatch fits with four languages, five DPI scales and three window sizes");
+            Check(true,(prefs.Flat?"flat capsules and swatch":"glass swatch")+" fit with four languages, five DPI scales and three window sizes");
             Config(false);
         }
 
@@ -178,6 +208,9 @@ namespace XClip
             N<RadioButton>("SystemMode").IsChecked=true;
             Check(dark==false && !exiting && !recording && bridge==null,"follow system resumes immediately without clipboard access");
             CheckSpacing();
+            N<RadioButton>("Flat").IsChecked=true;
+            CheckSpacing();
+            N<RadioButton>("Liquid").IsChecked=true;
             using(var process=Process.GetCurrentProcess()){
                 var previous=GetGuiResources(process.Handle,1);
                 for(int i=0;i<64;i++){

@@ -24,7 +24,7 @@
    <Setter Property="BorderThickness" Value="0"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
    <Setter Property="Template"><Setter.Value>
     <ControlTemplate TargetType="Button">
-     <Border x:Name="BG" CornerRadius="8" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+     <Border x:Name="BG" CornerRadius="{DynamicResource ButtonRadius}" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
       <Grid><Border x:Name="Shade" CornerRadius="7" Margin="-4,1" IsHitTestVisible="False"/>
        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" RecognizesAccessKey="False"/>
       </Grid>
@@ -39,31 +39,39 @@
    </Setter.Value></Setter>
   </Style>
   <Style x:Key="Segment" TargetType="RadioButton">
+   <Setter Property="Background" Value="Transparent"/>
    <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="{DynamicResource SegText}"/><Setter Property="FontSize" Value="13"/>
    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
    <Setter Property="Template"><Setter.Value>
     <ControlTemplate TargetType="RadioButton">
      <Grid Background="Transparent" Margin="0,0">
-      <Border x:Name="Tile" CornerRadius="8"/>
-      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      <Border x:Name="Tile" CornerRadius="{DynamicResource TileRadius}" Background="{TemplateBinding Background}"/>
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" UseLayoutRounding="True" SnapsToDevicePixels="True"/>
      </Grid>
      <ControlTemplate.Triggers>
+      <Trigger Property="GroupName" Value="Filter"><Setter TargetName="Tile" Property="CornerRadius" Value="{DynamicResource TabRadius}"/></Trigger>
       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="{DynamicResource SegHover}"/></Trigger>
       <Trigger Property="IsChecked" Value="True">
-       <Setter TargetName="Tile" Property="Background" Value="Transparent"/>
-       <Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="FontWeight" Value="DemiBold"/>
+       <Setter TargetName="Tile" Property="Background" Value="{DynamicResource CheckedFill}"/>
+       <Setter Property="Foreground" Value="{DynamicResource CheckedInk}"/><Setter Property="FontWeight" Value="DemiBold"/>
       </Trigger>
      </ControlTemplate.Triggers>
     </ControlTemplate>
    </Setter.Value></Setter>
   </Style>
+  <Style x:Key="Category" TargetType="RadioButton" BasedOn="{StaticResource Segment}">
+   <Setter Property="Margin" Value="{DynamicResource TabGap}"/>
+   <Setter Property="Background" Value="{DynamicResource TabFill}"/>
+  </Style>
   <Style x:Key="Choice" TargetType="RadioButton" BasedOn="{StaticResource Segment}">
    <Setter Property="FontSize" Value="12"/>
   </Style>
   <Style x:Key="SelectorBar" TargetType="Border">
-   <Setter Property="Background" Value="{DynamicResource SegBar}"/><Setter Property="Padding" Value="3"/>
-   <Setter Property="CornerRadius" Value="10"/><Setter Property="Width" Value="214"/>
-   <Setter Property="Height" Value="32"/><Setter Property="HorizontalAlignment" Value="Right"/>
+   <Setter Property="Background" Value="{DynamicResource SegBar}"/><Setter Property="Padding" Value="{DynamicResource SelectorInset}"/>
+   <Setter Property="UseLayoutRounding" Value="{DynamicResource SelectorRounding}"/>
+   <Setter Property="SnapsToDevicePixels" Value="{DynamicResource SelectorRounding}"/>
+   <Setter Property="CornerRadius" Value="{DynamicResource SelectorRadius}"/><Setter Property="Width" Value="214"/>
+   <Setter Property="Height" Value="{DynamicResource SelectorHeight}"/><Setter Property="HorizontalAlignment" Value="Right"/>
   </Style>
   <Style x:Key="Switch" TargetType="CheckBox">
    <Setter Property="Cursor" Value="Hand"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalAlignment" Value="Right"/>
@@ -75,7 +83,7 @@
     </ControlTemplate>
    </Setter.Value></Setter>
   </Style>
-  <Style x:Key="Group" TargetType="Border"><Setter Property="CornerRadius" Value="13"/><Setter Property="Background" Value="{DynamicResource Pane}"/>
+  <Style x:Key="Group" TargetType="Border"><Setter Property="CornerRadius" Value="{DynamicResource GroupRadius}"/><Setter Property="Background" Value="{DynamicResource Pane}"/>
    <Setter Property="Padding" Value="14,1"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="{DynamicResource PaneEdge}"/>
   </Style>
   <Style x:Key="Sub" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="FontSize" Value="12"/></Style>
@@ -131,7 +139,7 @@
    <Setter Property="FocusVisualStyle" Value="{x:Null}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/>
    <Setter Property="Template"><Setter.Value>
     <ControlTemplate TargetType="ListBoxItem">
-     <Border x:Name="Frame" CornerRadius="13" Background="{DynamicResource Pane}" BorderThickness="1" BorderBrush="{DynamicResource PaneEdge}" Margin="0,0,1,8" Padding="12,8,10,11">
+     <Border x:Name="Frame" CornerRadius="{DynamicResource CardRadius}" Background="{DynamicResource Pane}" BorderThickness="1" BorderBrush="{DynamicResource PaneEdge}" Margin="{DynamicResource CardMargin}" Padding="{DynamicResource CardPadding}">
       <ContentPresenter x:Name="CardPresenter"/>
      </Border>
      <ControlTemplate.Triggers>
@@ -160,7 +168,7 @@
       <TextBlock Grid.Column="3" TextTrimming="CharacterEllipsis" Text="{Binding Dimensions}" FontSize="11" Foreground="{DynamicResource Subtle}" Margin="10,0,0,0" VerticalAlignment="Center"/>
      </Grid>
      <Grid Name="PinMark" Width="17" Height="17" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,28,0" Visibility="Collapsed" ToolTip="{DynamicResource UiPinned}" AutomationProperties.Name="{DynamicResource UiPinned}">
-      <Path Data="M9,1.5 L15,7.5 13.4,8.8 12.2,8.2 8.6,11.8 8.3,14.4 1.6,7.7 4.2,7.4 7.8,3.8 7.2,2.6 Z M5.1,11 L1.4,14.7" Fill="{DynamicResource Accent}" Stroke="{DynamicResource Accent}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+      <Path Data="M9,1.5 L15,7.5 13.4,8.8 12.2,8.2 8.6,11.8 8.3,14.4 1.6,7.7 4.2,7.4 7.8,3.8 7.2,2.6 Z M5.1,11 L1.4,14.7" Fill="{DynamicResource PinFill}" Stroke="{DynamicResource PinStroke}" StrokeThickness="1.35" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
      </Grid>
      <Button Name="Copy" Tag="copy" ToolTip="{DynamicResource UiCopyOnly}" AutomationProperties.Name="{DynamicResource UiCopyOnly}" HorizontalAlignment="Right" Foreground="{DynamicResource MutedIcon}" Margin="0,-2,-4,-2" Height="27" Width="28" MinWidth="28">
       <Grid IsHitTestVisible="False">
@@ -243,14 +251,14 @@
     </Grid>
     <Grid x:Name="History" Grid.Row="1">
      <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition Height="43"/><RowDefinition Height="*"/><RowDefinition Height="49"/></Grid.RowDefinitions>
-     <Border Margin="14,0" Background="{DynamicResource SegBar}" Padding="3" CornerRadius="11">
+     <Border Margin="{DynamicResource TabMargin}" Background="{DynamicResource TabTrack}" Padding="{DynamicResource TabPadding}" CornerRadius="11">
       <Grid Name="FilterGlass"><UniformGrid Columns="3">
-       <RadioButton Style="{StaticResource Segment}" x:Name="All" GroupName="Filter" Content="{DynamicResource UiAll}" IsChecked="True"/>
-       <RadioButton Style="{StaticResource Segment}" x:Name="TextTab" GroupName="Filter" Content="{DynamicResource UiText}"/>
-       <RadioButton Style="{StaticResource Segment}" x:Name="ImageTab" GroupName="Filter" Content="{DynamicResource UiImage}"/>
+       <RadioButton Style="{StaticResource Category}" x:Name="All" GroupName="Filter" Content="{DynamicResource UiAll}" IsChecked="True"/>
+       <RadioButton Style="{StaticResource Category}" x:Name="TextTab" GroupName="Filter" Content="{DynamicResource UiText}"/>
+       <RadioButton Style="{StaticResource Category}" x:Name="ImageTab" GroupName="Filter" Content="{DynamicResource UiImage}"/>
       </UniformGrid></Grid>
      </Border>
-     <Border Name="SearchBar" Grid.Row="1" Margin="14,9,14,0" CornerRadius="10" BorderThickness="1">
+     <Border Name="SearchBar" Grid.Row="1" Margin="14,9,14,0" CornerRadius="{DynamicResource SearchRadius}" BorderThickness="1">
       <Border.Style>
        <Style TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Pane}"/>
@@ -280,7 +288,7 @@
         </TextBox.Template>
        </TextBox>
        <TextBlock Name="SearchStatus" Grid.Column="2" Visibility="Collapsed" Margin="6,0,2,0" FontSize="11" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
-       <Border Name="FindShortcut" Grid.Column="3" CornerRadius="5" Background="{DynamicResource SegBar}" Padding="6,2" Margin="6,0,3,0" VerticalAlignment="Center" IsHitTestVisible="False">
+       <Border Name="FindShortcut" Grid.Column="3" CornerRadius="{DynamicResource HintRadius}" Background="{DynamicResource SegBar}" Padding="6,2" Margin="6,0,3,0" VerticalAlignment="Center" IsHitTestVisible="False">
         <TextBlock Text="Ctrl+F" FontSize="10" FontWeight="Medium" Foreground="{DynamicResource Meta}"/>
        </Border>
        <Button Name="ClearSearch" Grid.Column="3" Visibility="Collapsed" MinWidth="24" Width="24" Padding="0" Height="24" Foreground="{DynamicResource MutedIcon}" ToolTip="{DynamicResource UiClearSearch}" AutomationProperties.Name="{DynamicResource UiClearSearch}">
@@ -350,42 +358,50 @@
     <StackPanel x:Name="Config" MaxWidth="492" Grid.Row="1" Margin="14,0" Visibility="Collapsed">
      <Border Style="{StaticResource Group}">
       <StackPanel>
-       <Grid Height="44">
+       <Grid Height="38">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="{DynamicResource UiAccentTip}">
          <TextBlock Name="AppearanceLabel" Text="{DynamicResource UiAppearance}" FontWeight="Medium" VerticalAlignment="Center"/>
          <Ellipse Name="AccentDot" Width="11" Height="11" Fill="{DynamicResource SystemAccent}" Stroke="{DynamicResource SelectedEdge}" StrokeThickness=".75" Margin="6,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource UiAccentTip}"/>
         </StackPanel>
         <Border Style="{StaticResource SelectorBar}">
-         <Grid Name="ModeGlass"><Grid>
-          <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1.55*"/></Grid.ColumnDefinitions>
-          <RadioButton Name="Light" GroupName="Appearance" Content="{DynamicResource UiLight}" Style="{StaticResource Choice}" Grid.Column="0"/>
-          <RadioButton Name="Dark" GroupName="Appearance" Content="{DynamicResource UiDark}" Style="{StaticResource Choice}" Grid.Column="1"/>
-          <RadioButton Name="SystemMode" ToolTip="{DynamicResource UiSystemTip}" GroupName="Appearance" Content="{DynamicResource UiSystem}" Style="{StaticResource Choice}" Grid.Column="2"/>
-         </Grid></Grid>
+         <Grid Name="ModeGlass"><UniformGrid Columns="3">
+          <RadioButton Name="Light" GroupName="Appearance" Content="{DynamicResource UiLight}" Style="{StaticResource Choice}"/>
+          <RadioButton Name="Dark" GroupName="Appearance" Content="{DynamicResource UiDark}" Style="{StaticResource Choice}"/>
+          <RadioButton Name="SystemMode" ToolTip="{DynamicResource UiSystemTip}" GroupName="Appearance" Content="{DynamicResource UiSystem}" Style="{StaticResource Choice}"/>
+         </UniformGrid></Grid>
         </Border>
        </Grid>
        <Border Background="{DynamicResource Divider}" Height="1"/>
-       <Grid Height="44">
+       <Grid Height="38">
+        <TextBlock Name="StyleLabel" Text="{DynamicResource UiDisplayStyle}" HorizontalAlignment="Left" VerticalAlignment="Center" FontWeight="Medium"/>
+        <Border Style="{StaticResource SelectorBar}">
+         <Grid Name="StyleGlass"><UniformGrid Columns="2">
+          <RadioButton Name="Liquid" GroupName="DisplayStyle" Content="{DynamicResource UiLiquid}" Style="{StaticResource Choice}"/>
+          <RadioButton Name="Flat" GroupName="DisplayStyle" Content="{DynamicResource UiFlat}" Style="{StaticResource Choice}"/>
+         </UniformGrid></Grid>
+        </Border>
+       </Grid>
+       <Border Background="{DynamicResource Divider}" Height="1"/>
+       <Grid Height="38">
         <TextBlock Text="{DynamicResource UiLanguage}" VerticalAlignment="Center" FontWeight="Medium"/>
         <Border Style="{StaticResource SelectorBar}">
-         <Grid Name="LanguageGlass"><Grid>
-          <Grid.ColumnDefinitions><ColumnDefinition Width="0.9*"/><ColumnDefinition Width="1.13*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
-          <RadioButton Name="Chinese" GroupName="Language" Content="中文" FontFamily="Microsoft YaHei UI" Style="{StaticResource Choice}" Grid.Column="0"/>
-          <RadioButton Name="English" GroupName="Language" Content="English" FontFamily="Segoe UI" Style="{StaticResource Choice}" Grid.Column="1"/>
-          <RadioButton Name="Japanese" GroupName="Language" Content="日本語" FontFamily="Yu Gothic UI, Meiryo" Style="{StaticResource Choice}" Grid.Column="2"/>
-          <RadioButton Name="Korean" GroupName="Language" Content="한국어" FontFamily="Malgun Gothic" Style="{StaticResource Choice}" Grid.Column="3"/>
-         </Grid></Grid>
+         <Grid Name="LanguageGlass"><UniformGrid Columns="4">
+          <RadioButton Name="Chinese" GroupName="Language" Content="中文" FontFamily="Microsoft YaHei UI" Style="{StaticResource Choice}"/>
+          <RadioButton Name="English" GroupName="Language" Content="English" FontFamily="Segoe UI" Style="{StaticResource Choice}"/>
+          <RadioButton Name="Japanese" GroupName="Language" Content="日本語" FontFamily="Yu Gothic UI, Meiryo" Style="{StaticResource Choice}"/>
+          <RadioButton Name="Korean" GroupName="Language" Content="한국어" FontFamily="Malgun Gothic" Style="{StaticResource Choice}"/>
+         </UniformGrid></Grid>
         </Border>
        </Grid>
       </StackPanel>
      </Border>
-     <Border Style="{StaticResource Group}" Margin="0,9,0,0"><StackPanel>
-      <Grid Height="40">
+     <Border Style="{StaticResource Group}" Margin="0,7,0,0"><StackPanel>
+      <Grid Height="36">
        <TextBlock Text="{DynamicResource UiOpenPanel}" VerticalAlignment="Center"/>
        <Button Name="Shortcut" HorizontalAlignment="Right" Background="{DynamicResource Pill}" Foreground="{DynamicResource Accent}" FontWeight="DemiBold" Padding="12,0" Content="Ctrl + Alt + V" ToolTip="{DynamicResource UiShortcutTip}"/>
       </Grid>
       <Border Background="{DynamicResource Divider}" Height="1"/>
-      <Grid Height="50">
+      <Grid Height="45">
        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
        <StackPanel VerticalAlignment="Center" Margin="0,0,5,0">
         <TextBlock Text="{DynamicResource UiTakeover}"/>
@@ -395,17 +411,17 @@
        <CheckBox Grid.Column="2" Name="WinV" AutomationProperties.Name="{DynamicResource UiTakeover}" Style="{StaticResource Switch}"/>
       </Grid>
        <Border Background="{DynamicResource Divider}" Height="1"/>
-      <Grid Height="38"><TextBlock Text="{DynamicResource UiStartup}" VerticalAlignment="Center"/><CheckBox Name="Startup" AutomationProperties.Name="{DynamicResource UiStartup}" Style="{StaticResource Switch}"/></Grid>
+      <Grid Height="35"><TextBlock Text="{DynamicResource UiStartup}" VerticalAlignment="Center"/><CheckBox Name="Startup" AutomationProperties.Name="{DynamicResource UiStartup}" Style="{StaticResource Switch}"/></Grid>
       <Border Background="{DynamicResource Divider}" Height="1"/>
-      <Grid Height="38"><TextBlock Text="{DynamicResource UiPaste}" VerticalAlignment="Center"/><CheckBox Name="Paste" AutomationProperties.Name="{DynamicResource UiPaste}" Style="{StaticResource Switch}"/></Grid>
+      <Grid Height="35"><TextBlock Text="{DynamicResource UiPaste}" VerticalAlignment="Center"/><CheckBox Name="Paste" AutomationProperties.Name="{DynamicResource UiPaste}" Style="{StaticResource Switch}"/></Grid>
      </StackPanel></Border>
-     <Border Style="{StaticResource Group}" Margin="0,9,0,0">
+     <Border Style="{StaticResource Group}" Margin="0,7,0,0">
       <StackPanel>
-       <Grid Height="38"><TextBlock Text="{DynamicResource UiSpace}" VerticalAlignment="Center"/>
+       <Grid Height="34"><TextBlock Text="{DynamicResource UiSpace}" VerticalAlignment="Center"/>
         <TextBlock Name="Size" Text="{DynamicResource UiCounting}" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="DemiBold" FontSize="14"/>
        </Grid>
        <Border Background="{DynamicResource Divider}" Height="1"/>
-       <Grid Height="38">
+       <Grid Height="34">
         <Button Name="Folder" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}" Margin="-5,0,0,0">
          <StackPanel Orientation="Horizontal"><Path Style="{StaticResource LineIcon}" Margin="0,0,6,0" Width="18" Height="16" StrokeThickness="1.35" Data="M1,4 Q1,2 3,2 H6 L8,4 H15 Q17,4 17,6 V12.5 Q17,14.5 15,14.5 H3 Q1,14.5 1,12.5 Z M1,6.8 H17"/><TextBlock Text="{DynamicResource UiOpenFolder}"/></StackPanel>
         </Button>

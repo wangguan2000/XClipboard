@@ -21,7 +21,11 @@ namespace XClip {
      string dir=Path.GetFullPath(@"bin\test-"+Guid.NewGuid().ToString("N"));
      Directory.CreateDirectory(dir);
      using(var tc=new Panel(dir)){await tc.RunChecks(dir);}
-     using(var tc=new Panel(dir)){
+    var flatPrefs=new Options(dir){Flat=true};
+    Assert(flatPrefs.SaveStyle(),"store flat selection for restart");
+    using(var tc=new Panel(dir)){
+       Assert(tc.prefs.Flat && tc.N<RadioButton>("Flat").IsChecked==true && tc.surface.Background is SolidColorBrush,
+           "reopening restores flat panel without opening settings");
        tc.Load();await tc.Wait(()=>tc.loaded);
        Assert(tc.rows.Count==0,"reopening a cleared folder");
      }
@@ -130,6 +134,49 @@ namespace XClip {
     CloseRowMenu();
     Assert(rows[0].Preview.StartsWith("周末") && rows[1].Thumbnail!=null,"user data unchanged by language");
   }
+  async Task StyleChecks(string dir){
+    var saved=readAccent;
+    readAccent=()=>Col("0078D4");
+    Config(true);
+    N<RadioButton>("Flat").IsChecked=true;
+    Assert(new Options(dir).Flat && prefs.Appearance==2 && prefs.Language==0,"style persisted independently");
+    for(int i=0;i<4;i++){
+      N<RadioButton>(languages[i]).IsChecked=true;
+      Layout();
+      var label=N<TextBlock>("StyleLabel");
+      Assert(label.Text==Strings.T("显示风格") && label.TranslatePoint(new Point(label.ActualWidth,0),N<RadioButton>("Liquid")).X<0,
+          "localized display style fits "+i);
+    }
+    N<RadioButton>("Chinese").IsChecked=true;
+    prefs.WinV=true;UpdateWinV();
+    foreach(bool night in new[]{false,true}){
+      N<RadioButton>(night?"Dark":"Light").IsChecked=true;
+      string suffix=night?"dark":"light";
+      await Paint("flat-settings-"+suffix);
+      var inactive=N<RadioButton>("Liquid");
+      var back=(Border)inactive.Template.FindName("Tile",inactive);
+      Assert(((SolidColorBrush)back.Background).Color.A==0,"inactive labels use the selector background "+suffix);
+      Assert(surface.Background is SolidColorBrush && !shadow.IsVisible && N<Border>("SearchBar").CornerRadius.TopLeft==17 &&
+          N<RadioButton>("Flat").Foreground==Brushes.White,"flat shape and selection "+suffix);
+      Config(false);
+      await Paint("flat-main-"+suffix);
+      var tab=N<RadioButton>("All");
+      var tile=(Border)tab.Template.FindName("Tile",tab);
+      Assert(tile.CornerRadius.TopLeft==17 && ((SolidColorBrush)tile.Background).Color==Col(night?"2769CD":"1668EC"),
+          "solid blue category "+suffix);
+      ApplyPalette(night,Col("FF5500"));
+      Assert(((SolidColorBrush)window.Resources["ToggleOn"]).Color==Col(night?"2769CD":"1668EC") && accent.Source==Col("FF5500"),
+          "system accent keeps flat palette "+suffix);
+      Config(true);
+    }
+    prefs.WinV=false;UpdateWinV();
+    N<RadioButton>("SystemMode").IsChecked=true;
+    readAccent=saved;
+    N<RadioButton>("Liquid").IsChecked=true;Layout();
+    Assert(!new Options(dir).Flat && surface.Background is LinearGradientBrush &&
+           shadow.Visibility==Visibility.Visible && N<Border>("SearchBar").CornerRadius.TopLeft==10,"switch back to glass");
+    Config(false);
+  }
   async Task SingleDeletionChecks(){
     var original=rows.ToArray();
     var item=feed.ItemContainerGenerator.ContainerFromIndex(1) as ListBoxItem;
@@ -179,6 +226,7 @@ namespace XClip {
     await Wait(()=>rows[1].Thumbnail!=null && rows[0].Preview!="" && rows[2].Preview!="");
     await Paint("history");
     await AppearanceChecks(dir);
+    await StyleChecks(dir);
     await SingleDeletionChecks();
     prefs.KeyCode=75; prefs.Mods=6; prefs.AutoPaste=false; prefs.Save();
 

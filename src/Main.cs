@@ -21,8 +21,8 @@ using Forms=System.Windows.Forms;
 [assembly: AssemblyTitle("X剪贴板")]
 [assembly: AssemblyProduct("X剪贴板")]
 [assembly: AssemblyDescription("本地剪贴板历史")]
-[assembly: AssemblyVersion("1.5.3.0")]
-[assembly: AssemblyFileVersion("1.5.3.0")]
+[assembly: AssemblyVersion("1.5.4.0")]
+[assembly: AssemblyFileVersion("1.5.4.0")]
 namespace XClip
 {
     internal static class Program
@@ -146,10 +146,6 @@ namespace XClip
             SetupSearch();
             WatchShell();
             SetupAppearance();
-            GlassMotion.Attach(N<Grid>("FilterGlass"));
-            GlassMotion.Attach(N<Grid>("ModeGlass"));
-            GlassMotion.Attach(N<Grid>("LanguageGlass"));
-            foreach(var key in new[]{"WinV","Startup","Paste"})GlassMotion.Attach(N<CheckBox>(key));
             InitializeRowMenu();
             InitializeViewer();
             Refresh();

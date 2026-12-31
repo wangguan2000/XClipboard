@@ -1,4 +1,4 @@
-# Build and test X Clipboard 1.5.3
+# Build and test X Clipboard 1.5.4
 
 The app and installer run as the invoking user. Only **Admin help** requests approval for a separate instance. The helper branches before the mutex and data store. It checks the parent image, account and session and exits with its parent. Only ready, press and stop events cross the boundary. The original process handles paste.
 
@@ -26,11 +26,11 @@ The distributed binaries are unsigned. Local builds can have different timestamp
 
 | Command | What it does |
 | --- | --- |
-| `.\build.ps1 -GlassPreview` | Renders the glass controls in `bin\preview153\glass.gif` with synthetic samples and local Chinese OCR. Run `.\bin\NavigationPreview.exe --en --glass-only` for the English demo. |
+| `.\build.ps1 -GlassPreview` | Renders the glass controls in `bin\preview154\glass.gif` with synthetic samples and local Chinese OCR. Run `.\bin\NavigationPreview.exe --en --glass-only` for the English demo. |
 | `.\build.ps1 -Test` | Tests storage, codecs, old settings, languages, themes, search, OCR, image preview, DPI-aware typography, pinning, cleanup, navigation, scaling and shutdown. It uses a mock clipboard and an isolated installer simulation with an in-memory registry. |
 | `.\build.ps1 -WindowTest` | Exercises an invisible WPF window with synthetic data. Covers resize, cancel, F11 without resizing, reopening, categories, search, pinning, restoring the preview window and scrolling a virtualized list. Registers no hotkeys. |
-| `.\build.ps1 -Preview` | Renders Chinese interface screenshots and GIFs for theme changes, search, image preview and text cards in `bin\preview153`. The optional demo needs a local Simplified Chinese OCR pack. |
-| `.\bin\NavigationPreview.exe --en` | After compiling the preview tool, renders the English version into `bin\preview153-en` using local English OCR. Add `--still` to skip animation, `--themes-only` for the accent demo or `--pictures-only` to render just the image workflow and Settings. |
+| `.\build.ps1 -Preview` | Renders Chinese interface screenshots and GIFs for theme changes, search, image preview and text cards in `bin\preview154`. The optional demo needs a local Simplified Chinese OCR pack. |
+| `.\bin\NavigationPreview.exe --en` | After compiling the preview tool, renders the English version into `bin\preview154-en` using local English OCR. Add `--still` to skip animation, `--themes-only` for the accent demo or `--pictures-only` to render just the image workflow and Settings. |
 
 The preview uses the actual WPF controls, synthetic samples and a poster drawn by [NavigationPreview.cs](../art/NavigationPreview.cs). The preview build defines `RENDER_PREVIEW` for software rendering. Sample data and animation code are excluded from the app and installer. Generated test data belongs in `bin` and should stay out of commits.
 
@@ -55,3 +55,5 @@ The preview uses the actual WPF controls, synthetic samples and a poster drawn b
 | [AccentTests.cs](../tests/AccentTests.cs), [ShortcutTests.cs](../tests/ShortcutTests.cs) | Cover 4,096 accent colors in light and dark, native icon disposal, localized layouts and real shell links in isolated folders. These checks leave the Windows theme unchanged. |
 | [Hotkeys.cs](../src/Hotkeys.cs) | Uses RegisterHotKey by default. The Win + V keyboard hook is enabled only on request and does not store keystroke sequences. |
 | [Setup.cs](../installer/Setup.cs) | Per-user setup, removal, shortcuts, ownership checks and rollback. |
+
+`src\DisplayStyle.cs` applies the flat palette, rounded geometry and switch treatment. A separate `display.style` file preserves compatibility with older preferences. After building the preview tool, run `.\bin\NavigationPreview.exe --flat-only` for the light and dark previews.

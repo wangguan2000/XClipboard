@@ -15,7 +15,7 @@ using System.Windows.Media.Imaging;
 namespace XClip {
  internal sealed partial class Panel {
   static bool english;
-  static string Output { get { return Path.GetFullPath(english ? @"bin\preview153-en" : @"bin\preview153"); } }
+  static string Output { get { return Path.GetFullPath(english ? @"bin\preview154-en" : @"bin\preview154"); } }
   static string SearchTerm { get { return english ? "coast" : "海岸"; } }
   static Color C(string hex){return (Color)ColorConverter.ConvertFromString("#"+hex);}
   static Brush Solid(string hex){return new SolidColorBrush(C(hex));}
@@ -81,7 +81,7 @@ namespace XClip {
     var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(Render(art,960,330,1)));
     using(var dst=new MemoryStream()){png.Save(dst);return dst.ToArray();}
   }
-  async Task Samples(){
+  async Task Samples(bool flat=false){
     string[] samples=english ? new string[]{
       "Meet at the library at 9:30 on Saturday.",
       "New coast route. Bring your camera!",
@@ -98,6 +98,10 @@ namespace XClip {
       "周日去看新开的摄影展。"
     };
     int[] minutes={46,44,35,29,24,20};
+    if(flat){
+      samples[1]=null;
+      samples[2]=english?"Bring a camera and a spare battery.":"记得带上相机和备用电池。";
+    }
     for(int i=samples.Length-1;i>=0;i--){
       bool picture=samples[i]==null;
       var entry=store.Add(picture,picture?Itinerary():Encoding.UTF8.GetBytes(samples[i]));
@@ -250,7 +254,7 @@ namespace XClip {
       dc.DrawRectangle(Grad("E0EBFB","F0F2FA",25),null,new Rect(0,0,1312,692));
       dc.DrawImage(window.Icon,new Rect(45,26,36,36));
       Label(dc,Strings.T("X剪贴板"),91,24,25,"192B45",true);
-      Label(dc,"1.5.3",english?259:210,33,15,"506785",false);
+      Label(dc,"1.5.4",english?259:210,33,15,"506785",false);
       Label(dc,english ? "Ctrl + F  Search     /     Esc  Clear" : "Ctrl + F  搜索     /     Esc  清空搜索",1006,33,16,"486185",false);
       BitmapSource[] shots={found,popup,cleanup};
       string[] titles=english
@@ -264,6 +268,38 @@ namespace XClip {
     }
     Save(Render(v,1312,692,1.5),"preview");
   }
+  async Task FlatPreview(){
+    prefs.WinV=true;
+    readSystemDark=()=>false;
+    N<RadioButton>("Flat").IsChecked=true;
+    TogglePin(rows[0]);
+    while(pinBusy)await Task.Delay(15);
+    foreach(bool night in new[]{false,true}){
+      N<RadioButton>(night?"Dark":"Light").IsChecked=true;
+      string suffix=night?"dark":"light";
+      await Settle(160);
+      var history=Shot(2);
+      Save(history,"flat-main-"+suffix);
+      Config(true);
+      N<CheckBox>("Startup").IsChecked=false;
+      await Settle(200);
+      var settingsShot=Shot(2);
+      Save(settingsShot,"flat-settings-"+suffix);
+      var pair=new DrawingVisual();
+      using(var dc=pair.RenderOpen()){
+        dc.DrawRectangle(Solid(night?"10151E":"E6EBF2"),null,new Rect(0,0,808,530));
+        dc.DrawImage(history,new Rect(0,0,404,530));
+        dc.DrawImage(settingsShot,new Rect(404,0,404,530));
+      }
+      Save(Render(pair,808,530,1.5),"flat-"+suffix);
+      Config(false);
+    }
+    VisualTreeHelper.SetRootDpi(frameHost,new DpiScale(1.25,1.25));
+    N<RadioButton>("SystemMode").IsChecked=true;
+    Config(true);
+    await Settle(200);
+    Save(Shot(1.25),"flat-settings-125");
+  }
   [STAThread]static int Main(string[] args){
     english=args.Contains("--en");
     int status=1;
@@ -275,13 +311,14 @@ namespace XClip {
         using(var panel=new Panel(dir)){
           panel.readAccent=()=>Accent.Rgb(0x0078D4);
           if(english)panel.N<RadioButton>("English").IsChecked=true;
-          await panel.Samples();
-          if(args.Contains("--glass-only"))await panel.GlassDemo();
+          await panel.Samples(args.Contains("--flat-only"));
+          if(args.Contains("--flat-only"))await panel.FlatPreview();
+          else if(args.Contains("--glass-only"))await panel.GlassDemo();
           else {
             if(!args.Contains("--pictures-only"))await panel.ThemeDemo(!args.Contains("--still"));
             if(!args.Contains("--themes-only"))await panel.PictureDemo(!args.Contains("--still"));
           }
-          if(!args.Contains("--glass-only") && !args.Contains("--pictures-only") && !args.Contains("--themes-only")){
+          if(!args.Contains("--flat-only") && !args.Contains("--glass-only") && !args.Contains("--pictures-only") && !args.Contains("--themes-only")){
             if(!args.Contains("--still"))await panel.Animate();
             await panel.Showcase();
           }

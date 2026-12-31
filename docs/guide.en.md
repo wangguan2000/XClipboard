@@ -1,6 +1,12 @@
-# X Clipboard 1.5.3 user guide
+# X Clipboard 1.5.4 user guide
 
 [Project home](../README.md) · [中文](guide.zh-CN.md) · [Repository](https://github.com/wangguan2000/XClipboard)
+
+## Display style in v1.5.4
+
+Open Settings and select **Flat** or **Liquid Glass** under **Display style**. Changes take effect immediately and persist between sessions. New installations and upgrades start with Liquid Glass until you choose a style.
+
+Flat uses pill-shaped tabs, a rounded search field and solid cards. Light mode pairs white cards with a pale gray background. Dark mode uses slate tones. Selected controls stay blue. The icon still follows the Windows accent. Both styles support Light, Dark and System independently of your language, shortcuts and history.
 
 ## Window and image preview changes in v1.5.3
 
@@ -30,7 +36,7 @@ The highlight slides between categories, appearance options and languages, inclu
 
 Controls follow **Windows Settings → Accessibility → Visual effects → Animation effects**. Turn this off for instant switching. The app draws these effects locally without downloading components.
 
-## Upgrading from versions 1.0 through 1.5.2
+## Upgrading from versions 1.0 through 1.5.3
 
 Right-click the old tray icon and choose **Quit**. Run the new installer over the previous version, or replace the portable EXE. Your saved history, hotkeys, theme, language and window size stay with your Windows account. If you move the EXE, turn off **Start at sign-in** before moving it and turn it back on from the new location.
 
@@ -39,7 +45,7 @@ Right-click the old tray icon and choose **Quit**. Run the new installer over th
 - **Portable** — Save `XClipboard-Portable.exe` to a permanent local folder and double-click it. The EXE runs directly. History stays in your Windows profile.
 - **Installer** — Open `XClipboard-Setup.exe`. Review the location and choose whether to add a desktop shortcut. It installs in `%LOCALAPPDATA%\Programs\XClip` for the current user without administrator privileges.
 
-**Missing desktop icon?** Press Win + D, click an empty area of the desktop and press F5. If the icon is still missing, quit X Clipboard from the tray, run the v1.5.3 installer, select **Create a desktop shortcut** and click **Install**. The installer creates a missing shortcut or refreshes the existing icon. Your history and settings stay in place. If the icon is already visible, you can skip reinstalling.
+**Missing desktop icon?** Press Win + D, click an empty area of the desktop and press F5. If the icon is still missing, quit X Clipboard from the tray, run the v1.5.4 installer, select **Create a desktop shortcut** and click **Install**. The installer creates a missing shortcut or refreshes the existing icon. Your history and settings stay in place. If the icon is already visible, you can skip reinstalling.
 
 Both builds share the same settings and history. Only one instance runs in a sign-in session. Quit from the tray before switching builds. On first launch, open the gear menu and select **English** in the row labeled **语言**. The installer has its own language switch.
 
@@ -67,7 +73,7 @@ The app uses grayscale text smoothing throughout the panel, search field, contex
 
 Text cards and search results share a default type size of 16 device-independent pixels and a line height of 24. Text adjusts to the panel size and display scale. Press Ctrl + Plus to enlarge the panel or Ctrl + 0 to restore its default size.
 
-Right-click an image card to pin, unpin or delete it. Words inside images remain searchable locally. Copying an image puts the original picture on the clipboard. Version 1.5.3 can reuse image indexes from 1.4.0 through 1.5.2.
+Right-click an image card to pin, unpin or delete it. Words inside images remain searchable locally. Copying an image puts the original picture on the clipboard. Version 1.5.4 can reuse image indexes from 1.4.0 through 1.5.3.
 
 ## 3. Pin items and protect them during cleanup
 
@@ -93,7 +99,7 @@ For long lists, the rail shows a continuous range of items. Scroll over it, hold
 
 ## 6. Appearance, language and shortcuts
 
-- Change the accent under **Windows Settings → Personalization → Colors**. The dot next to **Appearance** shows the exact Windows color. Icons, tabs, pins, switches and search highlights adapt to it. Text and buttons adjust for contrast. Delete stays red.
+- Change the accent under **Windows Settings → Personalization → Colors**. With Liquid Glass, the dot next to **Appearance** shows the Windows color. Icons, tabs, pins, switches and search highlights adapt to it. In Flat, the dot and controls stay blue. Delete stays red.
 - Choose **System** in X Clipboard to follow the Windows app light or dark mode. Select **Light** or **Dark** to keep the brightness fixed. The accent still updates, even when the app is hidden in the tray.
 - The installed edition refreshes the desktop and Start menu shortcuts created by the installer. It leaves manually chosen icons alone and keeps deleted shortcuts deleted. If the app was closed, it updates the icons on its next launch. Click the desktop and press F5 if Explorer still shows an old icon.
 - Both EXE files keep the original blue icon. The portable edition only updates its running interface and icons.

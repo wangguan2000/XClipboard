@@ -38,6 +38,12 @@ namespace XClip
         RadioButton selected;
         Pose start;
         AnimationClock travelClock, pressureClock;
+        bool flat;
+        internal void SetFlat(bool value){
+            if(flat==value)return;
+            flat=value;
+            Reset();
+        }
         internal const int TabMs=380, SwitchMs=295;
 
         GlassMotion(CheckBox box) {
@@ -48,7 +54,7 @@ namespace XClip
             SizeChanged+=delegate{Reset();};
         }
 
-        internal static void Attach(Grid host,string face="SegOn") {
+        internal static GlassMotion Attach(Grid host,string face="SegOn") {
             var lens=new GlassMotion(null);
             var group=(System.Windows.Controls.Panel)host.Children[0];
             lens.SetResourceReference(Face,face);
@@ -59,8 +65,9 @@ namespace XClip
                 button.Checked+=delegate(object sender,RoutedEventArgs e){lens.Select((RadioButton)sender);};
                 button.SizeChanged+=delegate{lens.Reset();};
             }
+            return lens;
         }
-        internal static void Attach(CheckBox box) {
+        internal static GlassMotion Attach(CheckBox box) {
             var lens=new GlassMotion(box);
             box.Content=lens;
             lens.SetResourceReference(Tone,"ToggleOn");
@@ -68,6 +75,7 @@ namespace XClip
             lens.WatchPress(box);
             box.Checked+=lens.Flip;
             box.Unchecked+=lens.Flip;
+            return lens;
         }
         void WatchPress(ButtonBase button){
             SetBinding(Down,new Binding("IsPressed"){Source=button,Mode=BindingMode.OneWay});
@@ -84,7 +92,7 @@ namespace XClip
             bool moving=property==Travel;
             if(moving)travelClock=null;else pressureClock=null;
             BeginAnimation(property,null);
-            if(!IsVisible || !IsLoaded || ActualWidth<=0 || first==last || !SystemParameters.ClientAreaAnimation){
+            if(flat || !IsVisible || !IsLoaded || ActualWidth<=0 || first==last || !SystemParameters.ClientAreaAnimation){
                 SetValue(property,last);
                 return;
             }
@@ -178,6 +186,16 @@ namespace XClip
             return b==null?Colors.White:b.Color;
         }
         protected override void OnRender(DrawingContext dc){
+            if(flat){
+                // Radio tiles paint their own solid fill. The switch is two simple shapes.
+                if(toggle!=null && ActualHeight>6){
+                    double half=ActualHeight/2;
+                    bool on=toggle.IsChecked==true;
+                    dc.DrawRoundedRectangle((Brush)GetValue(on?Tone:Off),null,new Rect(RenderSize),half,half);
+                    dc.DrawEllipse(Brushes.White,null,new Point(on?ActualWidth-half:half,half),half-3,half-3);
+                }
+                return;
+            }
             var pose=Current;
             if(pose.Width<=1 || pose.Height<=1)return;
             bool knob=toggle!=null;

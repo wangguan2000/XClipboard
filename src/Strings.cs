@@ -143,6 +143,10 @@ namespace XClip
 
             Add("外观与语言", "Appearance & language", "外観と言語", "화면 및 언어");
             Add("外观", "Appearance", "外観", "화면 모드");
+            Add("显示风格", "Display style", "表示スタイル", "표시 스타일");
+            Add("液态玻璃", "Liquid Glass", "リキッドガラス", "리퀴드 글라스");
+            Add("扁平化", "Flat", "フラット", "플랫");
+            Add("扁平化界面使用蓝色，图标跟随 Windows 强调色", "Flat controls use blue. The icon follows the Windows accent color.", "フラット表示は青を使い、アイコンは Windows のアクセント カラーに合わせます。", "플랫 화면은 파란색을 사용하고 아이콘은 Windows 강조색을 따릅니다.");
             Add("明", "Light", "ライト", "라이트");
             Add("暗", "Dark", "ダーク", "다크");
             Add("跟随系统", "System", "システム", "시스템");
