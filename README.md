@@ -1,3 +1,5 @@
+https://github.com/user-attachments/assets/49fd92fd-1f01-4f0a-b9f4-6b89d4707afb
+
 <p align="center">
   <img src="docs/images/icon.png" width="90" height="90" alt="X剪贴板 · X Clipboard">
 </p>
