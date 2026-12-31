@@ -111,6 +111,8 @@ Windows 自带的跨设备剪贴板同步由系统单独控制。需要将内容
 
 ## English
 
+https://github.com/user-attachments/assets/b80bf639-15cf-494a-aa1c-f1c7a83c0855
+
 ### Display style in v1.5.4
 
 Choose **Flat** or **Liquid Glass** under **Settings → Display style**. Flat uses pill-shaped tabs, rounded cards and blue selection highlights. Both styles support Light, Dark and System. The app remembers your choice. In Flat mode, the blue highlight follows the curve of its track in Appearance, Display style and Language. Each group uses equal-width buttons with centered labels.
