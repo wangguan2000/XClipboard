@@ -67,9 +67,9 @@
    <Setter Property="FontSize" Value="12"/>
   </Style>
   <Style x:Key="SelectorBar" TargetType="Border">
-   <Setter Property="Background" Value="{DynamicResource SegBar}"/><Setter Property="Padding" Value="{DynamicResource SelectorInset}"/>
-   <Setter Property="UseLayoutRounding" Value="{DynamicResource SelectorRounding}"/>
-   <Setter Property="SnapsToDevicePixels" Value="{DynamicResource SelectorRounding}"/>
+   <Setter Property="Background" Value="{DynamicResource SelectorTrack}"/><Setter Property="Padding" Value="{DynamicResource SelectorInset}"/>
+   <Setter Property="UseLayoutRounding" Value="False"/>
+   <Setter Property="SnapsToDevicePixels" Value="False"/>
    <Setter Property="CornerRadius" Value="{DynamicResource SelectorRadius}"/><Setter Property="Width" Value="214"/>
    <Setter Property="Height" Value="{DynamicResource SelectorHeight}"/><Setter Property="HorizontalAlignment" Value="Right"/>
   </Style>
@@ -251,7 +251,7 @@
     </Grid>
     <Grid x:Name="History" Grid.Row="1">
      <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition Height="43"/><RowDefinition Height="*"/><RowDefinition Height="49"/></Grid.RowDefinitions>
-     <Border Margin="{DynamicResource TabMargin}" Background="{DynamicResource TabTrack}" Padding="{DynamicResource TabPadding}" CornerRadius="11">
+     <Border Margin="{DynamicResource TabMargin}" Background="{DynamicResource TabTrack}" Padding="{DynamicResource TabPadding}" CornerRadius="18">
       <Grid Name="FilterGlass"><UniformGrid Columns="3">
        <RadioButton Style="{StaticResource Category}" x:Name="All" GroupName="Filter" Content="{DynamicResource UiAll}" IsChecked="True"/>
        <RadioButton Style="{StaticResource Category}" x:Name="TextTab" GroupName="Filter" Content="{DynamicResource UiText}"/>

@@ -1,4 +1,4 @@
-param([switch]$Test,[switch]$WindowTest,[switch]$Preview,[switch]$GlassPreview)
+param([switch]$Test,[switch]$WindowTest,[switch]$Preview,[switch]$GlassPreview,[switch]$LensPreview)
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
@@ -98,10 +98,11 @@ try {
             if ($LASTEXITCODE -ne 0) {throw 'Setup tests failed'}
         } finally {Pop-Location}
     }
-    if ($Preview -or $GlassPreview) {
+    if ($Preview -or $GlassPreview -or $LensPreview) {
         & $csc @ui /define:RENDER_PREVIEW /main:XClip.Panel /out:bin\NavigationPreview.exe src\*.cs art\NavigationPreview.cs art\PicturePreview.cs art\ThemePreview.cs art\GlassPreview.cs art\Gif.cs
         if ($LASTEXITCODE -ne 0) {throw 'Preview compilation failed'}
-        if ($GlassPreview) { & .\bin\NavigationPreview.exe --glass-only }
+        if ($LensPreview) { & .\bin\NavigationPreview.exe --lens-only }
+        elseif ($GlassPreview) { & .\bin\NavigationPreview.exe --glass-only }
         else { & .\bin\NavigationPreview.exe }
         if ($LASTEXITCODE -ne 0) {throw 'Preview export failed'}
     }

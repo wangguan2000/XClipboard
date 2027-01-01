@@ -21,8 +21,8 @@ using Forms=System.Windows.Forms;
 [assembly: AssemblyTitle("X剪贴板")]
 [assembly: AssemblyProduct("X剪贴板")]
 [assembly: AssemblyDescription("本地剪贴板历史")]
-[assembly: AssemblyVersion("1.5.4.0")]
-[assembly: AssemblyFileVersion("1.5.4.0")]
+[assembly: AssemblyVersion("1.5.5.0")]
+[assembly: AssemblyFileVersion("1.5.5.0")]
 namespace XClip
 {
     internal static class Program

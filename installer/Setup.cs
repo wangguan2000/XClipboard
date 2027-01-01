@@ -17,8 +17,8 @@ using XClip;
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly: AssemblyTitle("X剪贴板 安装程序")]
 [assembly: AssemblyProduct("X剪贴板")]
-[assembly: AssemblyVersion("1.5.4.0")]
-[assembly: AssemblyFileVersion("1.5.4.0")]
+[assembly: AssemblyVersion("1.5.5.0")]
+[assembly: AssemblyFileVersion("1.5.5.0")]
 
 namespace XClipSetup
 {
@@ -253,7 +253,7 @@ namespace XClipSetup
         static void Register(byte[] payload, byte[] setup)
         {
             var values = new Dictionary<string, object> {
-                { "DisplayName", Name }, { "DisplayVersion", "1.5.4" }, { "InstallLocation", Root },
+                { "DisplayName", Name }, { "DisplayVersion", "1.5.5" }, { "InstallLocation", Root },
                 { "DisplayIcon", "\"" + AppFile + "\",0" },
                 { "UninstallString", "\"" + Uninstaller + "\" --uninstall" },
                 { "NoModify", 1 }, { "NoRepair", 1 },
@@ -505,7 +505,7 @@ namespace XClipSetup
                     : (removing
                        ? T("将移除程序、快捷方式和安装版的自启项。", "Removes the app, shortcuts and startup entry.",
                            "アプリ、ショートカット、自動起動の設定を削除します。", "앱, 바로 가기 및 시작 프로그램 항목을 제거합니다.")
-                       : "1.5.4   ·   " + T("仅为当前用户安装", "For this user only", "現在のユーザーのみ", "현재 사용자만"));
+                       : "1.5.5   ·   " + T("仅为当前用户安装", "For this user only", "現在のユーザーのみ", "현재 사용자만"));
                 caption.Text = removing
                     ? T("保留历史记录和设置", "History and settings retained", "履歴と設定の保存先", "기록 및 설정 유지")
                     : T("安装位置", "Installation folder", "インストール先", "설치 위치");
@@ -573,7 +573,7 @@ namespace XClipSetup
    <Setter Property='FontSize' Value='12'/>
    <Setter Property='Cursor' Value='Hand'/>
    <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='RadioButton'>
-    <Border x:Name='Bg' Background='Transparent' CornerRadius='7'>
+    <Border x:Name='Bg' Background='Transparent' CornerRadius='14'>
      <ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/>
     </Border>
     <ControlTemplate.Triggers>
@@ -610,7 +610,7 @@ namespace XClipSetup
     <TextBlock x:Name='Hint' Foreground='{DynamicResource Secondary}' Margin='0,5,0,0' TextWrapping='Wrap'/>
    </StackPanel>
   </DockPanel>
-  <Border Background='{DynamicResource ButtonFill}' CornerRadius='10' Padding='3' Margin='0,18,0,0'>
+  <Border Background='{DynamicResource ButtonFill}' CornerRadius='17' Padding='3' Margin='0,18,0,0'>
    <Grid Name='LanguageGlass'><UniformGrid Columns='4' Height='28'>
     <RadioButton x:Name='Lang0' Content='中文' FontFamily='Microsoft YaHei UI'/>
     <RadioButton x:Name='Lang1' Content='English' FontFamily='Segoe UI'/>

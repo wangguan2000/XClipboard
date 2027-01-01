@@ -333,6 +333,7 @@ namespace XClip
             if(!e.IsRepeat && SizeKey(key)){e.Handled=true;return;}
             if(key==Key.Escape){
                 e.Handled=true;
+                if(motion!=null)foreach(var lens in motion)if(lens.CancelGesture())return;
                 if(confirming)Confirm(false);
                 else if(previewRow!=null)CancelBrowse(false);
                 else if(cleaning)Clean(false);

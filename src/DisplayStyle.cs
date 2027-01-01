@@ -75,18 +75,23 @@ namespace XClip
             }
             r["CheckedFill"]=flat?r["ToggleOn"]:Brushes.Transparent;
             r["TabFill"]=flat?r["SegBar"]:Brushes.Transparent;
-            r["TabTrack"]=flat?Brushes.Transparent:r["SegBar"];
+            var rail=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(0,1)};
+            rail.GradientStops.Add(new GradientStop(ColorOf(night?"10141D":"DDE4ED"),0));
+            rail.GradientStops.Add(new GradientStop(ColorOf(night?"191F2B":"E7EDF4"),.22));
+            rail.GradientStops.Add(new GradientStop(ColorOf(night?"1B212D":"EBEFF6"),1));
+            rail.Freeze();
+            r["TabTrack"]=flat?Brushes.Transparent:(Brush)rail;
+            r["SelectorTrack"]=flat?r["SegBar"]:rail;
             r["TabMargin"]=new Thickness(flat?10:14,0,flat?10:14,0);
             r["TabGap"]=flat?new Thickness(4,0,4,0):new Thickness(0);
             r["TabPadding"]=flat?new Thickness(0,1,0,1):new Thickness(3);
-            r["TabRadius"]=new CornerRadius(flat?17:8);
+            r["TabRadius"]=new CornerRadius(flat?17:15);
             // Concentric capsules. Keep the inset fractional at intermediate DPI scales.
             const double height=30, inset=3;
             r["SelectorHeight"]=height;
             r["SelectorInset"]=new Thickness(inset);
-            r["SelectorRounding"]=!flat;
-            r["SelectorRadius"]=new CornerRadius(flat?height/2:10);
-            r["TileRadius"]=new CornerRadius(flat?height/2-inset:8);
+            r["SelectorRadius"]=new CornerRadius(height/2);
+            r["TileRadius"]=new CornerRadius(height/2-inset);
             r["SearchRadius"]=new CornerRadius(flat?17:10);
             r["HintRadius"]=new CornerRadius(flat?10:5);
             r["CardRadius"]=new CornerRadius(flat?18:13);

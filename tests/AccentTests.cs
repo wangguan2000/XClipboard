@@ -126,11 +126,9 @@ namespace XClip
                     VisualTreeHelper.SetRootDpi(frameHost,new DpiScale(dpi,dpi));
                     foreach(var size in new[]{new Size(344,450),new Size(404,530),new Size(586,722)}){
                         ArrangeAccent(size);
-                        if(prefs.Flat){
-                            CheckCapsules("ModeGlass");
-                            CheckCapsules("StyleGlass");
-                            CheckCapsules("LanguageGlass");
-                        }
+                        CheckCapsules("ModeGlass");
+                        CheckCapsules("StyleGlass");
+                        CheckCapsules("LanguageGlass");
                         var dot=N<Ellipse>("AccentDot");
                         double end=dot.TranslatePoint(new Point(dot.ActualWidth,0),N<RadioButton>("Light")).X;
                         var expected=prefs.Flat?Accent.Rgb(0x1668EC):accent.Source;

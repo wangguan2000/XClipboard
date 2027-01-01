@@ -14,17 +14,17 @@ https://github.com/user-attachments/assets/49fd92fd-1f01-4f0a-b9f4-6b89d4707afb
 
 <p align="center">
   <a href="#中文">中文</a> · <a href="#english">English</a> ·
-  <a href="https://github.com/wangguan2000/XClipboard/releases/tag/v1.5.4">v1.5.4</a> ·
-  <a href="https://github.com/wangguan2000/XClipboard/releases/download/v1.5.4/SHA256SUMS.txt">SHA-256</a> ·
+  <a href="https://github.com/wangguan2000/XClipboard/releases/tag/v1.5.5">v1.5.5</a> ·
+  <a href="https://github.com/wangguan2000/XClipboard/releases/download/v1.5.5/SHA256SUMS.txt">SHA-256</a> ·
   <a href="LICENSE">MIT</a>
 </p>
 
-| Windows 11 | 下载 v1.5.4 · Download | 大小 Size |
+| Windows 11 | 下载 v1.5.5 · Download | 大小 Size |
 | --- | --- | ---: |
-| **免安装版 · Portable** | [XClipboard-Portable.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.4/XClipboard-Portable.exe) | 356 KiB |
-| **安装版 · Installer** | [XClipboard-Setup.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.4/XClipboard-Setup.exe) | 553.5 KiB |
+| **免安装版 · Portable** | [XClipboard-Portable.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.5/XClipboard-Portable.exe) | 362.5 KiB |
+| **安装版 · Installer** | [XClipboard-Setup.exe](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.5/XClipboard-Setup.exe) | 567 KiB |
 
-[源代码 · Source ZIP](https://github.com/wangguan2000/XClipboard/archive/refs/tags/v1.5.4.zip) · [中文构建指南](docs/DEVELOPMENT.zh-CN.md) · [Build from source](docs/DEVELOPMENT.en.md)
+[源代码 · Source ZIP](https://github.com/wangguan2000/XClipboard/archive/refs/tags/v1.5.5.zip) · [中文构建指南](docs/DEVELOPMENT.zh-CN.md) · [Build from source](docs/DEVELOPMENT.en.md)
 
 **中文 · English · 日本語 · 한국어**　｜　齿轮 → 语言　·　Settings → Language　｜　[旧版下载 · Previous releases](https://github.com/wangguan2000/XClipboard/releases)
 
@@ -105,7 +105,7 @@ Windows 自带的跨设备剪贴板同步由系统单独控制。需要将内容
 
 只有主动点击设置底部的仓库链接或「点击⭐收藏」时，系统才会调用默认浏览器访问 GitHub。链接只含固定的仓库地址。需要收藏时，在 GitHub 页面上点击 Star。
 
-**开始使用**　免安装版双击即用，安装版仅为当前用户安装。升级前请从托盘退出旧版，两版共用本机历史和设置。两个 EXE 均未签名，可用[发布页的校验文件](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.4/SHA256SUMS.txt)核对下载。
+**开始使用**　免安装版双击即用，安装版仅为当前用户安装。升级前请从托盘退出旧版，两版共用本机历史和设置。两个 EXE 均未签名，可用[发布页的校验文件](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.5/SHA256SUMS.txt)核对下载。
 
 [中文使用指南](docs/guide.zh-CN.md) · [离线构建与测试](docs/DEVELOPMENT.zh-CN.md) · [查看源代码](src) · [MIT 许可证](LICENSE)
 
@@ -186,6 +186,6 @@ Windows manages its own clipboard sync separately. For local-only use, disable c
 
 Clicking the repository link or **Star on GitHub** in Settings opens the fixed project URL in your default browser. To star the project, click **Star** on GitHub.
 
-**Get started**　Run the portable EXE directly or install for the current user. Choose **Quit** from the tray before upgrading. Both builds share your history and settings. The binaries are unsigned. Compare the file hashes with [the release checksums](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.4/SHA256SUMS.txt).
+**Get started**　Run the portable EXE directly or install for the current user. Choose **Quit** from the tray before upgrading. Both builds share your history and settings. The binaries are unsigned. Compare the file hashes with [the release checksums](https://github.com/wangguan2000/XClipboard/releases/download/v1.5.5/SHA256SUMS.txt).
 
 [User guide](docs/guide.en.md) · [Offline build and tests](docs/DEVELOPMENT.en.md) · [Source code](src) · [MIT license](LICENSE)

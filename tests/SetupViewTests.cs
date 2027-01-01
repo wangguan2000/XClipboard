@@ -48,7 +48,7 @@ class SetupViewTests
                         throw new Exception("Themed installer icon, language or action did not update");
                     if(!removal && ((SolidColorBrush)((Border)option.Template.FindName("Box",option)).Background).Color!=scheme.Toggle)
                         throw new Exception("Themed checkbox missing");
-                    if(!removal && !((TextBlock)dialog.FindName("Hint")).Text.StartsWith("1.5.4"))
+                    if(!removal && !((TextBlock)dialog.FindName("Hint")).Text.StartsWith("1.5.5"))
                         throw new Exception("Installer version missing");
                     if(!removal && dialog.Title!=titles[lang])throw new Exception("Incorrect title");
                     var errorBox=(ScrollViewer)dialog.FindName("ErrorBox");
@@ -79,12 +79,27 @@ class SetupViewTests
                         using(var file=File.Create(@"bin\setup-zh-"+mode+".png"))png.Save(file);
                     }
                 }
+                var lens=(GlassMotion)((Grid)dialog.FindName("LanguageGlass")).Children[0];
+                double w=lens.ActualWidth;
+                lens.PressAt(w*.875,10);
+                lens.ReleaseAt(new Point(w*.80,14),49);
+                if(((RadioButton)dialog.FindName("Lang2")).IsChecked!=true)
+                    throw new Exception("Installer short left flick failed");
+                lens.PressAt(w*.625,60);
+                lens.ReleaseAt(new Point(-60,35),110);
+                if(((RadioButton)dialog.FindName("Lang0")).IsChecked!=true || (!removal && dialog.Title!=titles[0]))
+                    throw new Exception("Installer left overshoot failed");
+                lens.PressAt(w*.125,120);
+                lens.ReleaseAt(new Point(w+60,14),149);
+                if(((RadioButton)dialog.FindName("Lang3")).IsChecked!=true || (!removal && dialog.Title!=titles[3]))
+                    throw new Exception("Installer right overshoot failed");
                 dialog.Close();
             }
         }
         app.Shutdown();
         Console.WriteLine("PASS installer and uninstaller layouts across all four languages in light and dark modes");
         Console.WriteLine("PASS installer glass follows the exact language button bounds");
+        Console.WriteLine("PASS installer and uninstaller language flicks and overshoots in both directions");
         Console.WriteLine("PASS live accent repaints setup icons, checkbox and controls, keeping uninstall red");
     }
 }
